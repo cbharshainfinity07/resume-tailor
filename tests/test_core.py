@@ -6,7 +6,7 @@ from PIL import Image
 from tailor import demo
 from tailor.checks import apply_plan, bullets_by_id, clean_plan, clean_research, problems
 from tailor.files import prepare_photo, read_docx, write_brief, write_docx
-from tailor.matching import has_skill, match
+from tailor.matching import choices, has_skill, match
 
 R, J = demo.RESUME, demo.JOB
 
@@ -265,3 +265,13 @@ def test_general_api_and_frontend_skills_are_shown_by_specific_ones():
     r = demo.RESUME.model_copy(update={"skills": ["REST APIs", "React", "LLM Applications"]})
     job = demo.JOB.model_copy(update={"must_have": ["API", "modern frontend development", "AI-powered application development"], "nice_to_have": []})
     assert not match(r, job).missing_must
+
+
+def test_words_before_a_skill_do_not_hide_it():
+    for asked, skill in {"Exposure to prompt engineering or LLM-based applications": "prompt engineering", "Hands-on experience with Python": "Python",
+                         "Strong understanding of SQL": "SQL", "Previous experience in React": "React", "Proficient in Docker": "Docker",
+                         "Experience working with AWS": "AWS", "A good grasp of machine learning concepts": "machine learning"}.items():
+        assert choices(asked)[0] == skill
+    assert choices("Previous projects in EdTech") == ["Previous projects in EdTech"] and choices("Experience") == ["Experience"]
+    cv = demo.RESUME.model_copy(update={"skills": ["LLM Applications"]})
+    assert match(cv, demo.JOB.model_copy(update={"must_have": ["Exposure to LLM-based applications"]})).missing_must == []

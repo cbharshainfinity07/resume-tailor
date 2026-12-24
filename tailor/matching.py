@@ -53,6 +53,8 @@ SHOWN_BY = {
     "ai tool": ["LLM APIs", "Prompt engineering", "LLM applications", "LangChain"],
     "llm": ["LLM applications", "RAG"],
     "genai application": ["LLM applications", "RAG"],
+    "llm-based application": ["LLM applications", "RAG"],
+    "llm-powered application": ["LLM applications", "RAG"],
     "generative ai application": ["LLM applications", "RAG"],
 }
 # Nearly every posting asks for these and a resume can't show them by listing a word, so they don't affect the score.
@@ -127,7 +129,11 @@ def split_list(skill: str) -> list[str]:
     return both if len(both) == 2 and all(map(_known, both)) else [skill]
 
 
-LEVEL = re.compile(r"^((similar|other|modern|basic|good|strong|solid|working|hands-on|proficiency in|knowledge of|familiarity with|understanding of)\s+)+", re.I)
+# Words before the skill itself: "Strong hands-on experience with Python" asks for Python.
+LEVEL = re.compile(r"^((an?|some|any|prior|similar|other|modern|basic|good|strong|solid|deep|working|practical|hands-on|demonstrated|proven|"
+                   r"(?:previous\s+)?experience\s+(?:with|in|of|using|building|working\s+with)|(?:exposure|introduction)\s+to|"
+                   r"(?:familiarity|comfort|familiar|comfortable)\s+with|(?:proficiency|expertise|background|proficient|skilled|experienced)\s+in|"
+                   r"(?:knowledge|understanding|grasp|command)\s+of)\s+)+", re.I)
 FILLER = re.compile(r"\s+(tools and apis|concepts?|fundamentals|basics|knowledge|principles|awareness)$", re.I)
 
 
