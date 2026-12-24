@@ -281,3 +281,13 @@ def test_the_full_name_of_something_on_the_resume_is_not_doubted():
     said = "Built a voice RAG system with Qdrant."
     assert problems("Built a voice Retrieval-Augmented Generation system with Qdrant.", said, demo.RESUME, demo.JOB) == []
     assert problems("Built a voice Retrieval-Augmented Generation system.", "Built a voice system.", demo.RESUME, demo.JOB)
+
+
+def test_a_match_takes_the_confirmed_source_of_the_product_it_names():
+    found = demo.RESEARCH.model_copy(deep=True)
+    work, link = found.company_work[0], found.project_matches[0]
+    link.company_work, link.source_url = work.name, ""
+    assert clean_research(found, R, {work.source_url}).project_matches[0].source_url == work.source_url
+    assert clean_research(found, R, set()).project_matches[0].source_url == ""
+    link.company_work = "Something else"
+    assert clean_research(found, R, {work.source_url}).project_matches[0].source_url == ""

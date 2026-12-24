@@ -163,6 +163,9 @@ def clean_research(research: Research, resume: Resume, seen_urls: set[str], page
     for item in [*r.company_work, *r.project_matches]:
         if item.source_url.rstrip("/") not in {u.rstrip("/") for u in seen_urls}:
             item.source_url = ""
+    confirmed = {w.name.strip().lower(): w.source_url for w in r.company_work if w.source_url}
+    for m in r.project_matches:  # the same product was already found on a page that was read
+        m.source_url = m.source_url or confirmed.get(m.company_work.strip().lower(), "")
     for w in r.company_work:  # models tend to credit the company with the candidate's own tools
         page = texts.get(w.source_url.rstrip("/"), None if w.source_url else "")
         if page is not None:
