@@ -2,7 +2,7 @@
 import re
 from difflib import get_close_matches
 
-from .matching import ALIASES, SHOWN_BY, evidence, has_skill, resume_text
+from .matching import ALIASES, SHOWN_BY, choices, evidence, has_skill, resume_text
 from .schemas import Job, Research, Resume, TailorPlan
 
 INFLATED = ("led", "managed", "headed", "spearheaded", "directed", "architected", "founded", "owned",
@@ -10,6 +10,9 @@ INFLATED = ("led", "managed", "headed", "spearheaded", "directed", "architected"
 # Things people say they built or worked with. Models add these to sound relevant.
 SCOPE = ("pipeline", "dashboard", "microservice", "infrastructure", "architecture", "dataset", "business", "client",
          "customer", "stakeholder", "revenue")
+# Results nobody measured. "Shows latency" easily becomes "low latency".
+QUALITY = ("low latency", "minimal latency", "high accuracy", "highly accurate", "high performance", "real time", "scalable", "robust",
+           "seamless", "fast", "faster", "efficient", "reliable", "secure", "optimized", "improved", "reduced", "increased")
 # Words in job skills that say nothing on their own.
 GENERAL = {"system", "applic", "develo", "manage", "engine", "integr", "framew", "powere", "softwa", "progra", "design", "buildi"}
 
@@ -61,7 +64,11 @@ def problems(new: str, context: str, resume: Resume, job: Job) -> list[str]:
         found.append(f"Adds the number {n}, which isn't in the original entry")
     flagged = set()
     rest = _without_shown(new, context)
-    for skill in dict.fromkeys([*job.must_have, *job.nice_to_have]):
+    # "Exposure to prompt engineering or LLM-based applications" asks for two skills, and either could be slipped in.
+    asked = [c for s in [*job.must_have, *job.nice_to_have] for c in (s, *choices(s))]
+    for skill in dict.fromkeys([*asked, *(s for s in resume.skills if " " in s)]):
+        if skill.lower() in flagged:
+            continue
         if has_skill(rest, skill) and not (has_skill(context, skill) or evidence(context, skill) or _nearly(context, skill)):
             flagged.add(skill.lower())
             where = "this entry" if has_skill(whole, skill) else "your resume"
@@ -70,6 +77,9 @@ def problems(new: str, context: str, resume: Resume, job: Job) -> list[str]:
     for word in INFLATED:
         if has_skill(plain, word) and not has_skill(context, word):
             found.append(f'Uses "{word}", which the original doesn\'t say')
+    for word in QUALITY:
+        if has_skill(rest, word) and not has_skill(context, word):
+            found.append(f'Says "{word}", which the original doesn\'t')
     for word in SCOPE:
         said_as = re.search(rf"\b{word}(s|es)?\b", rest, re.I)
         if said_as and not re.search(rf"\b{word}", context, re.I) and not any(word in f for f in flagged):

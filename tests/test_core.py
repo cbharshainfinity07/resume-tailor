@@ -291,3 +291,14 @@ def test_a_match_takes_the_confirmed_source_of_the_product_it_names():
     assert clean_research(found, R, set()).project_matches[0].source_url == ""
     link.company_work = "Something else"
     assert clean_research(found, R, {work.source_url}).project_matches[0].source_url == ""
+
+
+def test_skills_inside_a_longer_requirement_and_unmeasured_results_are_doubted():
+    job = J.model_copy(update={"must_have": ["Exposure to prompt engineering or LLM-based applications"], "nice_to_have": []})
+    cv = R.model_copy(update={"skills": ["Prompt Engineering", "Semantic Search"]})
+    said = "Built a voice RAG system: ask a question and get a grounded answer with citations and latency. Added prompt-injection blocking."
+    assert problems(said, said, cv, job) == []
+    assert any("prompt engineering" in p for p in problems("Built a voice RAG system, employing prompt engineering.", said, cv, job))
+    assert any("low latency" in p for p in problems("Built a voice RAG system with citations and low latency.", said, cv, job))
+    assert any("Semantic Search" in p for p in problems("Built a voice RAG system with semantic search.", said, cv, job))
+    assert problems("Built a low-latency voice system.", "Built a voice system with low latency.", cv, job) == []
