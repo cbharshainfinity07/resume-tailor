@@ -2,7 +2,7 @@
 import re
 from difflib import get_close_matches
 
-from .matching import SHOWN_BY, evidence, has_skill, resume_text
+from .matching import ALIASES, SHOWN_BY, evidence, has_skill, resume_text
 from .schemas import Job, Research, Resume, TailorPlan
 
 INFLATED = ("led", "managed", "headed", "spearheaded", "directed", "architected", "founded", "owned",
@@ -44,6 +44,15 @@ def _without_shown(new: str, context: str) -> str:
     return new
 
 
+def _without_other_names(new: str, context: str) -> str:
+    """Take out full names the entry has in another form, so "Retrieval-Augmented Generation" is fine where it says RAG."""
+    for group in ALIASES:
+        for name in sorted(group, key=len, reverse=True):
+            if re.search(r"[ -]", name) and has_skill(context, name):
+                new = re.sub(rf"\b{re.escape(name)}\b", "it", new, flags=re.I)
+    return new
+
+
 def problems(new: str, context: str, resume: Resume, job: Job) -> list[str]:
     """Reasons to distrust rewritten text. An empty list means nothing was found."""
     whole = resume_text(resume)
@@ -75,7 +84,7 @@ def problems(new: str, context: str, resume: Resume, job: Job) -> list[str]:
         if stem in wanted and stem not in GENERAL and stem not in stems(said):
             found.append(f'Adds "{word}" from the job post, which the original doesn\'t say')
     # Names of tools and companies that this entry doesn't have.
-    for m in re.finditer(r"(?<=[\w,;] )[A-Z][\w+#./-]*\w", new):
+    for m in re.finditer(r"(?<=[\w,;] )[A-Z][\w+#./-]*\w", _without_other_names(new, context)):
         name = m.group()
         if not has_skill(context, name) and not evidence(context, name) and not any(name.lower() in f for f in flagged):
             found.append(f"Mentions {name}, which isn't in {'this entry' if has_skill(whole, name) else 'your resume'}")

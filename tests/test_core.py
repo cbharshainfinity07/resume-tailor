@@ -275,3 +275,9 @@ def test_words_before_a_skill_do_not_hide_it():
     assert choices("Previous projects in EdTech") == ["Previous projects in EdTech"] and choices("Experience") == ["Experience"]
     cv = demo.RESUME.model_copy(update={"skills": ["LLM Applications"]})
     assert match(cv, demo.JOB.model_copy(update={"must_have": ["Exposure to LLM-based applications"]})).missing_must == []
+
+
+def test_the_full_name_of_something_on_the_resume_is_not_doubted():
+    said = "Built a voice RAG system with Qdrant."
+    assert problems("Built a voice Retrieval-Augmented Generation system with Qdrant.", said, demo.RESUME, demo.JOB) == []
+    assert problems("Built a voice Retrieval-Augmented Generation system.", "Built a voice system.", demo.RESUME, demo.JOB)
