@@ -1,0 +1,7 @@
+*
+!requirements.txt
+!server.py
+!LICENSE
+!tailor
+!web/dist
+**/__pycache__

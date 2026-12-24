@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: resume-tailor
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /healthz
+    autoDeployTrigger: commit
+    envVars:
+      - key: DATABASE_URL # Neon's connection string. Render asks for it, so it's never in this file.
+        sync: false
