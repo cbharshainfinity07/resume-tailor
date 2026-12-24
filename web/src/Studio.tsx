@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowRight, Check, DownloadSimple, FileText, ImageSquare, Ke
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { download, forPhotos, forResearch, post, type Fit, type Found, type Job, type Match, type Tips, type Plan, type Research, type Resume, type Review } from "./api";
+import { lookUp, readPages } from "./github";
 import { checkedJobs, idOf, keepJob, mark } from "./jobs";
 import { open } from "./main";
 import { ResultsStep } from "./Results";
@@ -45,8 +46,8 @@ function DropZone({ accept, multiple, onFiles, icon, title, note }: {
 function useAddProjects() {
   const { work, set, run, settings, setError } = useStore();
   return (links: string[], done?: () => void, replace = "", proven: string[] = []) => run(replace ? `Rewriting ${replace}` : `Reading ${links.length === 1 ? "your project" : `${links.length} projects`}`,
-    (s) => post<Resume["projects"]>("projects/read", {
-      links, proven, focus: work.job ? [...work.job.must_have, ...work.job.nice_to_have] : [],
+    async (s) => post<Resume["projects"]>("projects/read", {
+      github: await readPages(links, s), links, proven, focus: work.job ? [...work.job.must_have, ...work.job.nice_to_have] : [],
       show_links: work.resume!.projects.some((p) => p.bullets.some((b) => /^(code|live|github|link)\b.*:/i.test(b))),
     }, settings, s),
     (more) => {
@@ -67,7 +68,7 @@ function WhatToAdd() {
   const tips = work.tips;
   const names = work.resume!.projects.map((p) => p.name);
   const named = (f: Found) => names.find((n) => key(n) && (key(f.name).startsWith(key(n)) || key(n).startsWith(key(f.name))));
-  const check = () => run("Comparing your projects with this job", (s) => post<Tips>("projects/suggest", { link, resume: work.resume, job: work.job }, settings, s), (t) => set({ tips: t }));
+  const check = () => run("Comparing your projects with this job", async (s) => post<Tips>("projects/suggest", { github: await lookUp(link, s), link, resume: work.resume, job: work.job }, settings, s), (t) => set({ tips: t }));
   return (
     <section className="finder add">
       <h2>What to add</h2>
@@ -111,7 +112,7 @@ function FindProjects() {
     setBusy(true);
     setError("");
     try {
-      const r = await post<Found[]>("projects/find", { link });
+      const r = await post<Found[]>("projects/find", { link, github: await lookUp(link) });
       setFound(r);
       setChosen(r.length === 1 && !has(r[0]) ? [r[0].link] : []);
     } catch (e) {

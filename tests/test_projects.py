@@ -101,7 +101,22 @@ def test_proven_skills_are_passed_to_the_writer(monkeypatch):
     from tailor.schemas import Projects
     asked = []
     made = Projects(projects=[Project(name="Parley", tech=[], dates="", bullets=["Built a chatbot with tool calling."])])
-    monkeypatch.setattr(ai_module, "collect", lambda links: [("Parley chatbot uses tool calling", "github.com/asha/parley")])
+    monkeypatch.setattr(ai_module, "collect", lambda links, **more: [("Parley chatbot uses tool calling", "github.com/asha/parley")])
     writer = ai_module.Tailor(SimpleNamespace(name="groq", structured=lambda shape, system, parts, **kw: asked.append(system) or made))
     out = writer.read_projects(["x"], True, ["tool calling", "LangGraph"], ["tool calling (its line)"])
     assert "  - tool calling (its line)" in asked[0] and out[0].bullets == ["Built a chatbot with tool calling.", "Code: github.com/asha/parley"]
+
+
+def test_answers_from_the_browser_are_used_instead_of_asking_github_again():
+    def nobody(request):
+        raise AssertionError(f"asked {request.url}")
+    asleep = httpx.MockTransport(nobody)
+    repo = {"name": "parley", "html_url": "https://github.com/asha/parley", "description": "Chat", "language": "Python", "topics": ["rag"],
+            "fork": False, "pushed_at": "2026-05-01T00:00:00Z", "created_at": "2025-01-01T00:00:00Z"}
+    assert projects.find("asha", asleep, {"/users/asha/repos": [repo, {**repo, "fork": True}]}) == [
+        {"link": repo["html_url"], "name": "parley", "about": "Chat", "tags": ["Python", "rag"], "year": "2026"}]
+    given = {"/repos/asha/parley": repo, "/repos/asha/parley/languages": {"Python": 9}, "/repos/asha/parley/readme": "# Parley\nUses tool calling."}
+    assert "Uses tool calling." in projects.collect([repo["html_url"]], asleep, given)[0][0]
+    for wrong in ({"/users/asha/repos": None}, {"/users/asha/repos": [{"fork": False}]}, {"/users/asha/repos": "text"}):
+        with pytest.raises(AIError):
+            projects.find("asha", asleep, wrong)

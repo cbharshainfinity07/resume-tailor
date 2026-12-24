@@ -59,6 +59,7 @@ async def same_site_only(request: Request, call_next):
     response.headers["Referrer-Policy"] = "no-referrer"
     response.headers["Content-Security-Policy"] = (
         "default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; "
+        "connect-src 'self' https://api.github.com; "
         "frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
     if settings.PUBLIC:
         response.headers["Strict-Transport-Security"] = "max-age=31536000"
@@ -174,17 +175,18 @@ class FinalRequest(ReviewRequest):
 
 class LinkRequest(BaseModel):
     link: str
+    github: dict[str, list | dict | str | None] = {}  # what GitHub told the person's browser
 
 
 class LinksRequest(BaseModel):
     links: list[str]
+    github: dict[str, list | dict | str | None] = {}
     show_links: bool = False  # the resume lists its projects' addresses
     focus: list[str] = []  # what the job asks for
     proven: list[str] = []  # the ones this project's page shows, each with its line
 
 
-class SuggestRequest(BaseModel):
-    link: str
+class SuggestRequest(LinkRequest):
     resume: Resume
     job: Job
 
@@ -209,7 +211,7 @@ def research(ai: AI, r: ResearchRequest, x_search_key: Annotated[str, Header()] 
 
 @app.post("/api/projects/find")
 def find_projects(r: LinkRequest):
-    return find(r.link)
+    return find(r.link, given=r.github)
 
 
 @app.post("/api/eligibility")
@@ -219,14 +221,14 @@ def eligibility(ai: AI, r: Pair):
 
 @app.post("/api/projects/suggest")
 def suggest_projects(ai: AI, r: SuggestRequest):
-    return suggest(r.link, r.resume, r.job, Tailor(ai).judge)
+    return suggest(r.link, r.resume, r.job, Tailor(ai).judge, given=r.github)
 
 
 @app.post("/api/projects/read")
 def read_projects(ai: AI, r: LinksRequest):
     if not 0 < len(r.links) <= 6:
         raise AIError("Choose between one and six projects at a time.")
-    return Tailor(ai).read_projects(r.links, r.show_links, r.focus, r.proven)
+    return Tailor(ai).read_projects(r.links, r.show_links, r.focus, r.proven, r.github)
 
 
 @app.post("/api/tailor")

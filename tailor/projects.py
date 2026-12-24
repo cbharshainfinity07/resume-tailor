@@ -16,7 +16,11 @@ RAW = "https://raw.githubusercontent.com"  # reading files here doesn't use up t
 README = 8000
 
 
-def _api(client, path, **kw):
+def _api(client, path, given=None, **kw):
+    """GitHub's answer. The person's browser may have asked already, because a hosted copy soon runs out of lookups."""
+    if given and path in given:
+        x = given[path]
+        return httpx.Response(404) if x is None else httpx.Response(200, text=x) if isinstance(x, str) else httpx.Response(200, json=x)
     r = client.get(GITHUB + path, headers={**github_headers(), **kw.pop("headers", {})}, **kw)
     if r.status_code in (403, 429):
         raise AIError("GitHub allows only a few lookups an hour without signing in. Try again in an hour.")
@@ -42,7 +46,7 @@ def _entry(r: dict) -> dict:
             "tags": [x for x in [r.get("language"), *(r.get("topics") or [])[:5]] if x], "year": r["pushed_at"][:4]}
 
 
-def find(link: str, transport=None) -> list[dict]:
+def find(link: str, transport=None, given: dict | None = None) -> list[dict]:
     """Public projects at a link, newest first. The person picks which ones to use."""
     if not link.strip():
         raise AIError("Paste a GitHub username, or a link to your projects.")
@@ -53,17 +57,20 @@ def find(link: str, transport=None) -> list[dict]:
     try:
         with httpx.Client(headers=AGENT, timeout=15, transport=transport or public_only()) as client:
             if len(path) == 2:
-                r = _api(client, f"/repos/{path[0]}/{path[1]}")
+                r = _api(client, f"/repos/{path[0]}/{path[1]}", given)
                 found = [r.json()] if r.is_success else []
             else:
-                r = _api(client, f"/users/{path[0]}/repos", params={"per_page": 100, "sort": "pushed"})
+                r = _api(client, f"/users/{path[0]}/repos", given, params={"per_page": 100, "sort": "pushed"})
                 # Copies of other people's work and the profile page aren't the person's projects.
                 found = [x for x in r.json() if not x["fork"] and x["name"].lower() != path[0].lower()] if r.is_success else []
+        found = [_entry(x) for x in found]
+    except (KeyError, TypeError, AttributeError, ValueError) as e:
+        raise AIError("GitHub's answer couldn't be read. Try again.") from e
     except httpx.HTTPError as e:
         raise AIError("GitHub couldn't be reached. Check your connection and try again.") from e
     if not found:
         raise AIError("No public projects were found there. Check the spelling, and that the projects are public.")
-    return [_entry(x) for x in found]
+    return found
 
 
 def _plain(markdown: str) -> str:
@@ -76,7 +83,7 @@ def _plain(markdown: str) -> str:
     return re.sub(r"[ \t\xa0]+", " ", re.sub(r"\n\s*\n+", "\n", html.unescape(text))).strip()[:README]
 
 
-def collect(links: list[str], transport=None) -> list[tuple[str, str]]:
+def collect(links: list[str], transport=None, given: dict | None = None) -> list[tuple[str, str]]:
     """What each project's own page says about it, and the address of its code."""
     out = []
     try:
@@ -85,12 +92,12 @@ def collect(links: list[str], transport=None) -> list[tuple[str, str]]:
                 path = _github_path(link)
                 if path and len(path) == 2:
                     base = f"/repos/{path[0]}/{path[1]}"
-                    r = _api(client, base)
+                    r = _api(client, base, given)
                     if not r.is_success:
                         continue
                     repo = r.json()
-                    languages = _api(client, base + "/languages")
-                    readme = _api(client, base + "/readme", headers={"Accept": "application/vnd.github.raw+json"})
+                    languages = _api(client, base + "/languages", given)
+                    readme = _api(client, base + "/readme", given, headers={"Accept": "application/vnd.github.raw+json"})
                     years = sorted({repo["created_at"][:4], repo["pushed_at"][:4]})
                     out.append(("\n".join([
                         f"Name: {repo['name']}", f"Description: {repo.get('description') or 'none'}", f"Dates: {' - '.join(years)}",
@@ -98,6 +105,8 @@ def collect(links: list[str], transport=None) -> list[tuple[str, str]]:
                         f"Topics: {', '.join(repo.get('topics') or [])}", "README:", _plain(readme.text) if readme.is_success else "none"]), "github.com/" + "/".join(path)))
                 elif not path:
                     out += [(f"{p['title']}\n{p['text']}", "") for p in _page(client, link if "://" in link else "https://" + link)]
+    except (KeyError, TypeError, AttributeError, ValueError) as e:
+        raise AIError("GitHub's answer couldn't be read. Try again.") from e
     except httpx.HTTPError as e:
         raise AIError("That page couldn't be reached. Check the link and try again.") from e
     if not out:
@@ -124,12 +133,12 @@ def _quote(text: str, term: str) -> str:
     return ""
 
 
-def suggest(link: str, resume: Resume, job: Job, judge=None, transport=None) -> dict:
+def suggest(link: str, resume: Resume, job: Job, judge=None, transport=None, given: dict | None = None) -> dict:
     """Which of the person's public projects show what this job asks for, with the line that proves it.
 
     judge gets the new claims and returns the numbers of those whose line really proves the skill.
     """
-    found = [f for f in find(link, transport) if f["year"]]
+    found = [f for f in find(link, transport, given) if f["year"]]
     if not found:
         raise AIError("Enter a GitHub username or a GitHub link here.")
     with httpx.Client(headers=AGENT, timeout=15, transport=transport or public_only()) as client, ThreadPoolExecutor(6) as pool:

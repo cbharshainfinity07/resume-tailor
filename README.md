@@ -89,7 +89,7 @@ The last step ranks every job you've checked, in any tab, with the resume in the
 
 ## Add projects from GitHub or a link
 
-On the **Resume** step, enter a GitHub username, a project link or a portfolio page. Tick the projects you want, up to six at a time. The AI writes each entry from that project's own page, and you can edit it. Copies of other people's projects aren't listed. Only public projects are visible, and GitHub allows about 60 lookups an hour. Online, all visitors share those, so you can set `GITHUB_TOKEN` to a token with no permissions to get far more.
+On the **Resume** step, enter a GitHub username, a project link or a portfolio page. Tick the projects you want, up to six at a time. The AI writes each entry from that project's own page, and you can edit it. Copies of other people's projects aren't listed. Only public projects are visible, and GitHub allows about 60 lookups an hour. Your browser does these lookups, so visitors to a hosted copy don't use up each other's.
 
 The **Match** step can also compare all your public GitHub projects with the job. **What to add** shows which projects cover a missing skill, quotes the line that proves it, and lists what it couldn't find. The app only reads GitHub. It never changes anything there.
 

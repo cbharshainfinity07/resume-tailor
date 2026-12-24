@@ -94,7 +94,8 @@ class Tailor:
                 resume, missed = again, still
         return resume, missed
 
-    def read_projects(self, links: list[str], show_links: bool = False, focus: list[str] = [], proven: list[str] = []) -> list[Project]:
+    def read_projects(self, links: list[str], show_links: bool = False, focus: list[str] = [], proven: list[str] = [],
+                      given: dict | None = None) -> list[Project]:
         """Resume entries for projects described on the person's own GitHub or website."""
         out = []
         aim = (f"- The job asks for: {', '.join(focus)}. Where the material shows one of these, choose that fact first. "
@@ -102,7 +103,7 @@ class Tailor:
         if proven:
             aim += ("- These skills were already checked against the project's page. Work each one into a bullet by its exact name, "
                     "saying what the project does with it:\n" + "\n".join(f"  - {x}" for x in proven) + "\n")
-        for material, link in collect(links):
+        for material, link in collect(links, given=given):
             found = self.ai.structured(
                 Projects,
                 "Write resume entries for the candidate's own projects described in this material. Use only facts in it.\n"
