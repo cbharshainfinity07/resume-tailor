@@ -14,7 +14,7 @@ Give it your resume and a photo of a job opening. It scores the match, researche
 
 ## Your layout stays yours
 
-The AI never redraws your resume. The app edits the text inside your own PDF or Word file, so the fonts, colours, lines and links stay where they were. Here the most relevant project moved to the top and two lines were reworded. The highlights are only for this picture.
+The AI never redraws your resume. The app edits the text inside your own PDF or Word file, so the fonts, colours, lines and links stay where they were. Here the most relevant project moved to the top, the skills changed order, and the summary and one project line were reworded. The highlights are only for this picture.
 
 <img src="docs/layout.png" alt="The same resume before and after tailoring, with an identical design" width="100%">
 
@@ -50,16 +50,10 @@ The app reads the company's public pages, connects what they build to work you h
 
 ## How it works
 
-```mermaid
-flowchart LR
-  A[Resume<br>PDF or Word] --> C[Match score]
-  B[Job photo<br>or text] --> C
-  C --> D[Company research]
-  D --> E[Suggested edits]
-  E --> F{Honesty check}
-  F -->|you approve| G[Your PDF,<br>same layout]
-  F -->|doubtful| H[Switched off]
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/flow-dark.png">
+  <img src="docs/flow-light.png" alt="Your resume and the opening go into the match score, then company research, then AI edits pass an honesty check. You approve what goes into your PDF, and doubtful lines stay switched off." width="100%">
+</picture>
 
 **Built with** Python, FastAPI, scikit-learn, PyMuPDF, React, TypeScript, WebGL and Postgres. It works with keys from OpenRouter, Groq, OpenAI, Gemini or Claude.
 
