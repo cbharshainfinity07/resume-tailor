@@ -1,6 +1,82 @@
-# Resume Tailor
+<a href="https://resume-tailor-z0wo.onrender.com"><img src="docs/banner.gif" alt="Resume Tailor: your resume, cut to fit the job" width="100%"></a>
 
-Upload your resume and a photo (or the text) of a job opening. The app shows how well you match, researches what the company builds, picks out which of your projects would interest them, and gives you the tailored resume in your own layout, plus an interview brief.
+<h3 align="center">
+  <a href="https://resume-tailor-z0wo.onrender.com">Open the live app</a> &nbsp;|&nbsp;
+  <a href="#run-it">Run it yourself</a> &nbsp;|&nbsp;
+  <a href="#how-it-works">How it works</a>
+</h3>
+
+Give it your resume and a photo of a job opening. It scores the match, researches what the company builds, finds which of your projects they would care about, and returns **your own PDF** with the wording and order changed for that job. You approve every change.
+
+<img src="docs/demo.gif" alt="A job photo is read, the match is scored, the company is researched and the resume is tailored" width="100%">
+
+<sub>The person and the company are made up, and the AI's answers in this recording were written in advance. The scoring, the checks and the PDF editing are the real app. Choose <b>See a sample</b> on the site to look around without a key. The free server sleeps when nobody is using it, so the first visit can take about a minute.</sub>
+
+## Your layout stays yours
+
+The AI never redraws your resume. The app edits the text inside your own PDF or Word file, so the fonts, colours, lines and links stay where they were. Here the most relevant project moved to the top and two lines were reworded. The highlights are only for this picture.
+
+<img src="docs/layout.png" alt="The same resume before and after tailoring, with an identical design" width="100%">
+
+## It catches the AI lying
+
+Language models like to improve your resume by inventing things. Every rewritten line is compared with your original, and doubtful ones start switched off.
+
+<img src="docs/honesty.gif" alt="Typing a false number, a new tool and an inflated verb, and each one being flagged" width="100%">
+
+- The AI can only edit existing lines, and it can't add new ones. New projects come only from links you choose.
+- `tailor/checks.py` looks for new numbers, tools, names, results nobody stated (such as "low latency"), words borrowed from the job post and inflated words such as "led". Lines it doubts start switched off.
+- Research links are kept only if the app really opened or found that page.
+
+These checks don't catch everything. Read the final file before you send it.
+
+## You know where you stand
+
+The score comes from ordinary code, not from the AI's opinion: required skills count for 70%, nice-to-have skills for 15% and overall wording for 15%. If the opening only accepts certain degrees or years, you find out before you spend time on it.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/match-dark.png">
+  <img src="docs/match-light.png" alt="Match score with the skills found and missing" width="100%">
+</picture>
+
+## It finds the project they will ask about
+
+The app reads the company's public pages, connects what they build to work you have already done, and suggests what to say in the interview. Sources are linked, and anything without a confirmed one is marked.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/research-dark.png">
+  <img src="docs/research-light.png" alt="A project linked to one of the company's products, with a talking point" width="100%">
+</picture>
+
+## How it works
+
+```mermaid
+flowchart LR
+  A[Resume<br>PDF or Word] --> C[Match score]
+  B[Job photo<br>or text] --> C
+  C --> D[Company research]
+  D --> E[Suggested edits]
+  E --> F{Honesty check}
+  F -->|you approve| G[Your PDF,<br>same layout]
+  F -->|doubtful| H[Switched off]
+```
+
+**Built with** Python, FastAPI, scikit-learn, PyMuPDF, React, TypeScript, WebGL and Postgres. It works with keys from OpenRouter, Groq, OpenAI, Gemini or Claude.
+
+| Part | What it does |
+| --- | --- |
+| `tailor/matching.py` | Match score: required skills 70%, nice-to-have 15%, TF-IDF text similarity 15% |
+| `tailor/sources.py` | Reads the company's website, GitHub and news stories, plus Tavily search if you add a key |
+| `tailor/ai.py`, `tailor/providers.py` | Prompts, checked answers, retries and rate limits for every provider |
+| `tailor/layout.py`, `tailor/pdf_layout.py` | Put the changes into your own Word or PDF file |
+| `tailor/projects.py` | Finds and reads your projects on GitHub or a website |
+| `tailor/files.py` | Reads and writes Word files, and removes hidden data from photos |
+| `tailor/accounts.py`, `tailor/account_api.py`, `tailor/database.py` | Accounts, passwords and saved work, in SQLite or Postgres |
+| `tailor/settings.py` | What changes when the app is online |
+| `server.py` | FastAPI server |
+| `web/` | React site |
+
+The match score is a guide. It isn't an employer's score.
 
 ## Run it
 
@@ -13,7 +89,11 @@ python server.py
 
 Open http://localhost:8600 and choose **See a sample** to try it without a key.
 
-## Your AI key
+## More
+
+<details>
+<summary><b>AI keys and models</b></summary>
+<br>
 
 Choose **Add AI key** and paste a key. One [OpenRouter](https://openrouter.ai/keys) key can use a different model for each job:
 
@@ -31,7 +111,11 @@ Models ending in `:free` cost nothing but are often busy, and may keep or train 
 
 The key is kept in your browser tab, or on your computer if you tick **Remember in this browser**. The server passes it to the provider you chose and doesn't store it.
 
-## Your layout stays the same
+</details>
+
+<details>
+<summary><b>What happens to your layout</b></summary>
+<br>
 
 The download is your own PDF or Word file with only the wording and order changed. Fonts, colours, headings, lines and links stay as they were. For a PDF you see the real page before you download it.
 
@@ -42,11 +126,33 @@ The download is your own PDF or Word file with only the wording and order change
 
 A plain Word version is also there if you want one.
 
-## Who can apply
+</details>
+
+<details>
+<summary><b>Who can apply, and comparing jobs</b></summary>
+<br>
 
 Some openings only accept certain colleges, degrees or years. The **Match** step compares those conditions with your resume and warns you before you spend time tailoring. Only your education, achievements and job dates are sent for this, not your name or contact details.
 
-## Accounts
+The last step ranks every job you've checked, in any tab, with the resume in the current tab. It shows your best match, which jobs may not accept you, and the skills that are missing most often. Without an account, the jobs are remembered in your browser until you remove them or press **Erase everything**.
+
+</details>
+
+<details>
+<summary><b>Adding projects from GitHub or a link</b></summary>
+<br>
+
+On the **Resume** step, enter a GitHub username, a project link or a portfolio page. Tick the projects you want, up to six at a time. The AI writes each entry from that project's own page, and you can edit it. Copies of other people's projects aren't listed. Only public projects are visible, and GitHub allows about 60 lookups an hour. Your browser does these lookups, so visitors to a hosted copy don't use up each other's.
+
+The **Match** step can also compare all your public GitHub projects with the job. **What to add** shows which projects cover a missing skill, quotes the line that proves it, and lists what it couldn't find. The app only reads GitHub. It never changes anything there.
+
+On the **Tailor** step you choose which projects the final resume shows.
+
+</details>
+
+<details>
+<summary><b>Accounts and privacy</b></summary>
+<br>
 
 You can use the app without an account. If you choose **Sign in** and create one, it saves as you work:
 
@@ -63,9 +169,13 @@ Open a saved job from **Results** to carry on where you left off. Anything alrea
 - **Delete account** removes the account and everything in it.
 - To keep the database somewhere else, set `RESUME_TAILOR_DATA` to a folder.
 
-When you run it yourself, the server only answers your own computer. To put it online, see below.
+When you run it yourself, the server only answers your own computer. To put it online, see **Put it online for free**.
 
-## Put it online for free
+</details>
+
+<details>
+<summary><b>Put it online for free</b></summary>
+<br>
 
 The app runs on [Render](https://render.com) and keeps accounts in [Neon](https://neon.com). Both have free plans.
 
@@ -83,44 +193,11 @@ Good to know:
 - To reset a password, run `reset-password` on your computer with `DATABASE_URL` set to the Neon connection string.
 - For your own domain, add it in Render and set `SITE_HOST` to it.
 
-## Results
+</details>
 
-The last step ranks every job you've checked, in any tab, with the resume in the current tab. It shows your best match, which jobs may not accept you, and the skills that are missing most often. Without an account, the jobs are remembered in your browser until you remove them or press **Erase everything**.
-
-## Add projects from GitHub or a link
-
-On the **Resume** step, enter a GitHub username, a project link or a portfolio page. Tick the projects you want, up to six at a time. The AI writes each entry from that project's own page, and you can edit it. Copies of other people's projects aren't listed. Only public projects are visible, and GitHub allows about 60 lookups an hour. Your browser does these lookups, so visitors to a hosted copy don't use up each other's.
-
-The **Match** step can also compare all your public GitHub projects with the job. **What to add** shows which projects cover a missing skill, quotes the line that proves it, and lists what it couldn't find. The app only reads GitHub. It never changes anything there.
-
-On the **Tailor** step you choose which projects the final resume shows.
-
-## How it avoids false claims
-
-- The AI can only edit existing lines, and it can't add new ones. New projects come only from links you choose.
-- `tailor/checks.py` looks for new numbers, tools, names, words borrowed from the job post and inflated words such as "led". Lines it doubts start switched off.
-- Research links are kept only if the app really opened or found that page.
-
-These checks don't catch everything. Read the final file before you send it.
-
-## How it works
-
-| Part | What it does |
-| --- | --- |
-| `tailor/matching.py` | Match score: required skills 70%, nice-to-have 15%, TF-IDF text similarity 15% |
-| `tailor/sources.py` | Reads the company's website, GitHub and news stories, plus Tavily search if you add a key |
-| `tailor/ai.py`, `tailor/providers.py` | Prompts, checked answers, retries and rate limits for every provider |
-| `tailor/layout.py`, `tailor/pdf_layout.py` | Put the changes into your own Word or PDF file |
-| `tailor/projects.py` | Finds and reads your projects on GitHub or a website |
-| `tailor/files.py` | Reads and writes Word files, and removes hidden data from photos |
-| `tailor/accounts.py`, `tailor/account_api.py`, `tailor/database.py` | Accounts, passwords and saved work, in SQLite or Postgres |
-| `tailor/settings.py` | What changes when the app is online |
-| `server.py` | FastAPI server |
-| `web/` | React site |
-
-The match score is a guide. It isn't an employer's score.
-
-## Change the website
+<details>
+<summary><b>Change the website and run the tests</b></summary>
+<br>
 
 ```
 cd web
@@ -130,8 +207,6 @@ npm run build
 
 Refresh the page to see your changes. If npm fails on Windows because a path is too long, move the project to a shorter folder.
 
-## Tests
-
 ```
 pip install -r requirements-dev.txt
 python -m pytest
@@ -139,6 +214,8 @@ python -m pytest
 
 To run the account tests on Postgres, set `TEST_DATABASE_URL` to an empty throwaway database. The tests delete every account in it, so never use your real one.
 
-## Licence note
+</details>
+
+## Licence
 
 PDF editing uses PyMuPDF, which is free under the AGPL. The whole app is therefore shared under the AGPL too (see `LICENSE`). If you put it online for others, they must be able to get its source code. On Render, the **Source code** link at the bottom of the site points to your GitHub repository by itself, so keep that repository public. Elsewhere, set `SOURCE_URL`.

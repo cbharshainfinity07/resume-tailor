@@ -128,7 +128,7 @@ mark { background: color-mix(in srgb, var(--mark) 30%, transparent); color: inhe
 
 /* ---------- studio ---------- */
 .studio { min-height: 100dvh; display: grid; grid-template-rows: auto auto auto 1fr auto; grid-template-columns: minmax(0, 1fr); }
-.studio > header { grid-row: 1; position: sticky; top: 0; z-index: 3; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; min-height: 72px; padding-inline: var(--gut); background: var(--bg); border-bottom: 1.5px solid var(--line); }
+.studio > header { grid-row: 1; position: sticky; top: 0; z-index: 3; display: grid; grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr); align-items: center; gap: 16px; min-height: 72px; padding-inline: var(--gut); background: var(--bg); border-bottom: 1.5px solid var(--line); }
 .studio > header > a { text-decoration: none; justify-self: start; }
 .tools { display: flex; align-items: center; gap: 8px; justify-self: end; }
 .studio .tools .btn { min-height: 44px; padding-inline: 14px; }
