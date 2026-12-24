@@ -273,15 +273,15 @@ def test_a_dropped_resume_line_is_retried_then_reported():
 
     from docx import Document
     d = Document()
-    for line in [R.name, *R.skills, "Finalist, Makers Conclave 2026"]:
+    for line in [R.name, *R.skills, "Finalist, Campus Buildfest 2026"]:
         d.add_paragraph(line)
     out = io.BytesIO()
     d.save(out)
-    full = R.model_copy(update={"extras": ["Finalist, Makers Conclave 2026"]})
+    full = R.model_copy(update={"extras": ["Finalist, Campus Buildfest 2026"]})
     ai, sent = service(R.model_dump_json(), full.model_dump_json())
     assert Tailor(ai).read_resume("cv.docx", out.getvalue()) == (full, []) and "left out last time" in sent[1].content.decode()
     ai, sent = service(R.model_dump_json(), R.model_dump_json())
-    assert Tailor(ai).read_resume("cv.docx", out.getvalue())[1] == ["Finalist, Makers Conclave 2026"] and len(sent) == 2
+    assert Tailor(ai).read_resume("cv.docx", out.getvalue())[1] == ["Finalist, Campus Buildfest 2026"] and len(sent) == 2
 
 
 def test_eligibility_leaves_out_contact_details():
