@@ -1,20 +1,52 @@
 """Checks that stop the tailored resume from claiming things the original does not."""
 import re
 from difflib import get_close_matches
+from pathlib import Path
 
-from .matching import ALIASES, SHOWN_BY, choices, evidence, has_skill, resume_text
+from .knowledge import named, shown, skill_of, words
+from .matching import choices, evidence, has_skill, resume_text
 from .schemas import Job, Research, Resume, TailorPlan
 
 INFLATED = ("led", "managed", "headed", "spearheaded", "directed", "architected", "founded", "owned",
             "supervised", "pioneered", "expert", "proficient", "seasoned", "extensive", "production", "enterprise", "award-winning")
-# Things people say they built or worked with. Models add these to sound relevant.
-SCOPE = ("pipeline", "dashboard", "microservice", "infrastructure", "architecture", "dataset", "business", "client",
-         "customer", "stakeholder", "revenue")
 # Results nobody measured. "Shows latency" easily becomes "low latency".
 QUALITY = ("low latency", "minimal latency", "high accuracy", "highly accurate", "high performance", "real time", "scalable", "robust",
            "seamless", "fast", "faster", "efficient", "reliable", "secure", "optimized", "improved", "reduced", "increased")
-# Words in job skills that say nothing on their own.
-GENERAL = {"system", "applic", "develo", "manage", "engine", "integr", "framew", "powere", "softwa", "progra", "design", "buildi"}
+# Words that carry no claim of their own.
+PLAIN = set("""a an the and or but nor so of in on at to for from by with without as into onto over under between across within per than then
+that which who whose this these those it its their there here is are was were be been being am do did done has have had having can could will would may
+when where while after before during until if not no also both each every all any some such via using used use i my me we our you your he she they them
+one two three based include included including feature featured featuring project built build make made making create created creating develop developed developing implement
+implemented implementing write wrote written work working worked up out off down about around plus how what why etc along together same other another set setup let lets letting allow allows allowing enable enables enabling employing employed utilizing utilized leveraging leveraged""".split())
+# A summary may also say these about the person.
+ABOUT = {"experience", "experienced", "hand", "skill", "skills", "seeking", "looking", "interested", "interest", "focus", "focused", "background", "student", "role", "opportunity"}
+# Someone who helped, or built a first version, shouldn't be turned into the one who did it all.
+PART_OF_IT = ("help", "assist", "support", "contribut", "participat", "worked on", "part of", "prototype", "volunteer", "shadow", "learning")
+HELPED = PART_OF_IT[:7]
+
+
+def _root(word: str) -> str:
+    """So "built", "building" and "builds" are one word."""
+    w = {"built": "build", "made": "make", "wrote": "write", "written": "write", "ran": "run", "taught": "teach", "kept": "keep", "found": "find", "took": "take",
+         "taken": "take", "shown": "show", "sent": "send", "sold": "sell", "held": "hold", "led": "lead", "grew": "grow", "grown": "grow", "won": "win",
+         "began": "begin", "chose": "choose", "gave": "give", "got": "get", "went": "go", "met": "meet", "saw": "see", "spoke": "speak", "spoken": "speak", "drew": "draw",
+         "drove": "drive", "volunteered": "volunteer", "volunteering": "volunteer", "brought": "bring", "bought": "buy", "caught": "catch", "sorted": "sort", "running": "run", "planning": "plan",
+         "tuning": "tune", "cutting": "cut", "getting": "get", "putting": "put", "setting": "set", "splitting": "split"}.get(word, word)
+    if w.endswith(("ied", "ies")) and len(w) > 4:
+        w = w[:-3] + "y"
+    for _ in range(2):  # "regional" gives "region", and then the same root as "region"
+        w = _cut(w)
+    return w[:-1] if len(w) > 3 and w[-1] == w[-2] and w[-1] not in "sl" else w  # "planned" gives "plan"
+
+
+def _cut(w: str) -> str:
+    for end in ("ations", "ation", "ings", "ing", "ions", "ion", "ments", "ment", "ers", "er", "ors", "or", "ed", "ly", "al", "es", "s", "e", "y"):
+        if w.endswith(end) and len(w) - len(end) >= 3:
+            return w[:-len(end)]
+    return w
+
+
+SWAPS = [{_root(w) for w in line.split()} for line in (Path(__file__).parent / "synonyms.txt").read_text("utf-8").splitlines() if line and line[0] != "#"]
 
 
 def bullets_by_id(resume: Resume) -> dict[str, dict]:
@@ -39,65 +71,60 @@ def _nearly(text: str, skill: str) -> bool:
     return len(words) > 1 and re.search(r"\b" + r"(?:\s+[\w-]+)?\s+".join(words) + r"\b", text, re.I) is not None
 
 
-def _without_shown(new: str, context: str) -> str:
-    """Take out longer terms the entry supports, so "vector database" isn't also judged as "database"."""
-    for term in SHOWN_BY:
-        if " " in term and evidence(context, term):
-            new = re.sub(rf"\b{re.escape(term)}s?\b", "", new, flags=re.I)
-    return new
+def _unbacked(new: str, context: str, plain: set[str]) -> tuple[list[str], list[str]]:
+    """Skills and words in the rewrite that nothing in the original backs up."""
+    there, have = {_root(w) for w, *_ in words(context.replace("'", " "))}, shown(context)
+    allowed = there | {r for group in SWAPS if group & there for r in group}
+    fine = lambda w: w in plain or _root(w) in allowed or w.isdigit() or len(w) < 2 and w not in "rc"
+    skills, covered = [], []
+    for skill, written, start, end in named(new):
+        parts = [w for w, *_ in words(written)]
+        if skill in have or _nearly(context, written):
+            covered.append((start, end))
+        elif not all(map(fine, parts)) and not any(a <= start and end <= b for a, b in covered):
+            skills.append(written)
+            covered.append((start, end))
+    others = []
+    for w, written, start, end in words(new):
+        if not fine(w) and not re.fullmatch(r"[\d.,]+[%kKmM+x]*", written) and not any(a <= start < b for a, b in covered):
+            whole = next(m[0] for m in re.finditer(r"[\w+#&₹%.'-]+", new) if m.start() <= start < m.end())
+            others.append(whole.strip(".'-") if "-" in whole else written)
+    return list(dict.fromkeys(skills)), list(dict.fromkeys(others))
 
 
-def _without_other_names(new: str, context: str) -> str:
-    """Take out full names the entry has in another form, so "Retrieval-Augmented Generation" is fine where it says RAG."""
-    for group in ALIASES:
-        for name in sorted(group, key=len, reverse=True):
-            if re.search(r"[ -]", name) and has_skill(context, name):
-                new = re.sub(rf"\b{re.escape(name)}\b", "it", new, flags=re.I)
-    return new
+def problems(new: str, context: str, resume: Resume, job: Job, line: str = "") -> list[str]:
+    """Reasons to distrust rewritten text. An empty list means nothing was found.
 
-
-def problems(new: str, context: str, resume: Resume, job: Job) -> list[str]:
-    """Reasons to distrust rewritten text. An empty list means nothing was found."""
+    The context is everything the entry says. The line is the one being rewritten, when there is one."""
     whole = resume_text(resume)
-    found = []
-    for n in sorted(_numbers(new) - _numbers(context)):
-        found.append(f"Adds the number {n}, which isn't in the original entry")
-    flagged = set()
-    rest = _without_shown(new, context)
+    found = [f"Adds the number {n}, which isn't in the original entry" for n in sorted(_numbers(new) - _numbers(context))]
+    skills, others = _unbacked(new, context, PLAIN if line else PLAIN | ABOUT)
     # "Exposure to prompt engineering or LLM-based applications" asks for two skills, and either could be slipped in.
-    asked = [c for s in [*job.must_have, *job.nice_to_have] for c in (s, *choices(s))]
-    for skill in dict.fromkeys([*asked, *(s for s in resume.skills if " " in s)]):
-        if skill.lower() in flagged:
-            continue
-        if has_skill(rest, skill) and not (has_skill(context, skill) or evidence(context, skill) or _nearly(context, skill)):
-            flagged.add(skill.lower())
-            where = "this entry" if has_skill(whole, skill) else "your resume"
-            found.append(f"Mentions {skill}, which isn't in {where}")
+    asked = list(dict.fromkeys([*(c for s in [*job.must_have, *job.nice_to_have] for c in (s, *choices(s))), *(s for s in resume.skills if " " in s)]))
+    for skill in asked:
+        if not skill_of(skill) and has_skill(new, skill) and not has_skill(context, skill) and not _nearly(context, skill):
+            skills.append(skill)
+    for skill in dict.fromkeys(next((a for a in asked if skill_of(a) and skill_of(a) == skill_of(s)), s) for s in skills):
+        found.append(f"Mentions {skill}, which isn't in {'this entry' if has_skill(whole, skill) or evidence(whole, skill) else 'your resume'}")
+    said = lambda word: any(re.search(rf"\b{re.escape(word)}\b", f, re.I) for f in found)
     plain = re.sub(r"\bself-(directed|led|managed)\b", "", new, flags=re.I)  # means "on my own", not leading others
     for word in INFLATED:
         if has_skill(plain, word) and not has_skill(context, word):
             found.append(f'Uses "{word}", which the original doesn\'t say')
     for word in QUALITY:
-        if has_skill(rest, word) and not has_skill(context, word):
+        if has_skill(new, word) and not has_skill(context, word) and not said(word):
             found.append(f'Says "{word}", which the original doesn\'t')
-    for word in SCOPE:
-        said_as = re.search(rf"\b{word}(s|es)?\b", rest, re.I)
-        if said_as and not re.search(rf"\b{word}", context, re.I) and not any(word in f for f in flagged):
-            found.append(f'Says "{said_as[0].lower()}", which the original doesn\'t')
     if re.search(r"\b(I|[Mm]y)\b(?!/)", new) and not re.search(r"\b(I|[Mm]y)\b(?!/)", context):
         found.append('Says "I" or "my", which resumes leave out')
-    # Single words borrowed from the job's skills, such as "orchestrating" from "workflow orchestration".
-    stems = lambda text: {w[:6]: w for w in re.findall(r"[a-z]{6,}", text.lower())}
-    wanted = stems(" ".join([*job.must_have, *job.nice_to_have]))
-    said = f"{context} {' '.join(flagged)} {' '.join(g for g in SHOWN_BY if evidence(context, g))}"
-    for stem, word in stems(rest).items():
-        if stem in wanted and stem not in GENERAL and stem not in stems(said):
-            found.append(f'Adds "{word}" from the job post, which the original doesn\'t say')
-    # Names of tools and companies that this entry doesn't have.
-    for m in re.finditer(r"(?<=[\w,;] )[A-Z][\w+#./-]*\w", _without_other_names(new, context)):
-        name = m.group()
-        if not has_skill(context, name) and not evidence(context, name) and not any(name.lower() in f for f in flagged):
-            found.append(f"Mentions {name}, which isn't in {'this entry' if has_skill(whole, name) else 'your resume'}")
+    for word in others:
+        if not said(word) and not re.fullmatch(r"self-(directed|led|managed)", word, re.I):
+            capital = word[0].isupper() and not new.startswith(word)
+            found.append(f"Mentions {word}, which isn't in {'this entry' if has_skill(whole, word) else 'your resume'}" if capital
+                         else f'Says "{word}", which the original doesn\'t')
+    for part in PART_OF_IT:
+        if part in line.lower() and not any(x in new.lower() for x in (HELPED if part in HELPED else (part, "prototyp"))):
+            found.append(f'Leaves out "{re.search(re.escape(part) + r"[a-z]*", line.lower())[0]}", which makes your part sound bigger')
+            break
     return list(dict.fromkeys(found))
 
 

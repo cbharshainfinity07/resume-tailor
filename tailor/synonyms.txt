@@ -1,0 +1,69 @@
+# Words a rewrite may swap without changing the facts. A word is fine when the original has another word from the same line.
+# Leave out pairs that say more than they seem to: "helped" is not "built", and "tested" is not "improved".
+build make create develop implement construct assemble set produce put
+write create develop build make author draft compose
+design make build create develop draw
+use using via through employ utilize apply leverage work
+show display present visualize view see
+answer reply respond handle address
+handle process take serve operate run
+log record store save capture track keep note
+find identify detect spot locate discover
+teach tutor instruct lesson class
+help assist support aid contribute participate work part
+raise improve increase lift
+cut reduce lower decrease shorten bring
+check verify validate review inspect
+label annotate tag mark
+host deploy publish live put
+website site webpage page web portal
+photo image picture
+email mail message
+question query ask
+result finding outcome
+file document
+tool app application system program software solution
+predict forecast prediction predictive estimate
+classify classifier classification classified categorize sort
+clean prepare tidy preprocess
+chart graph plot visual visualization
+team group colleague
+customer client
+get fetch retrieve collect gather pull
+split divide break separate
+combine merge join
+move migrate transfer shift
+change update edit modify revise
+remove delete
+organize arrange sort order rename group
+rename name
+classifier classify recommender predict model
+schedule book reserve
+convert transform turn translate
+generate produce create write
+reminder notification notify remind
+login sign authentication log
+recommend recommender recommendation suggest
+hourly hour
+daily day
+weekly week
+monthly month
+yearly year annual annually
+event fest festival
+school college university
+follow chase
+paper invoice bill
+hire recruit recruitment
+person people
+study research
+teach volunteer
+talk speak speech voice
+summarize summary summarise
+analyze analysis analyse analytic
+price cost
+shop store
+company firm
+test try
+search find
+quick fast
+stop block prevent

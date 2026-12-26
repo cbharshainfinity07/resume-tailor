@@ -304,7 +304,7 @@ function MatchStep() {
       <div className="columns">
         <section><h2>On your resume</h2><ul className="skills">
           {m.matched.map((s) => <li key={s}><Check weight="bold" aria-hidden /> {s}</li>)}
-          {m.related.map((s) => <li key={s}><Minus weight="bold" aria-hidden /> {s} <span className="muted">similar wording</span></li>)}
+          {m.related.map((s) => <li key={s}><Minus weight="bold" aria-hidden /> {s} <span className="muted">{m.close?.[s] ? `close: you have ${m.close[s]}` : "partly shown"}</span></li>)}
           {!m.matched.length && !m.related.length && <li className="muted">None of the listed skills yet</li>}
         </ul></section>
         <section><h2>Not on your resume</h2><ul className="skills">

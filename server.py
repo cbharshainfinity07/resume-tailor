@@ -244,7 +244,7 @@ def review(r: ReviewRequest):
         "summary": problems(r.plan.summary, resume_text(r.resume), r.resume, r.job),
         "edits": [{"id": e.bullet_id, "where": lines[e.bullet_id]["where"], "before": lines[e.bullet_id]["text"],
                    "after": e.new_text, "reason": e.reason,
-                   "problems": problems(e.new_text, lines[e.bullet_id]["context"], r.resume, r.job)}
+                   "problems": problems(e.new_text, lines[e.bullet_id]["context"], r.resume, r.job, lines[e.bullet_id]["text"])}
                   for e in r.plan.edits if e.bullet_id in lines],
     }
 
@@ -291,7 +291,7 @@ def sample():
 def try_check(r: CheckRequest):
     """Powers the live demo on the home page, using the sample resume line."""
     line = bullets_by_id(demo.RESUME)["E1.1"]
-    return {"problems": problems(r.text[:400], line["context"], demo.RESUME, demo.JOB)}
+    return {"problems": problems(r.text[:400], line["context"], demo.RESUME, demo.JOB, line["text"])}
 
 
 @app.api_route("/api/{path:path}", methods=["GET", "POST"])

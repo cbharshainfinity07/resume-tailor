@@ -1,62 +1,16 @@
 """Match score between a resume and a job. Runs locally, no AI call."""
+import json
+import math
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from pathlib import Path
 
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
+from .knowledge import ALSO_WORDS, DEFINITE, TOOLS, close_to, key, named, shown, skill_of, words
 from .schemas import Job, Resume
 
-ALIASES = [
-    {"machine learning", "ml"},
-    {"artificial intelligence", "ai"},
-    {"natural language processing", "nlp"},
-    {"large language models", "large language model", "llm", "llms"},
-    {"generative ai", "genai", "gen ai"},
-    {"scikit-learn", "sklearn", "scikit learn"},
-    {"pytorch", "torch"},
-    {"javascript", "js"},
-    {"typescript", "ts"},
-    {"postgresql", "postgres"},
-    {"kubernetes", "k8s"},
-    {"amazon web services", "aws"},
-    {"google cloud platform", "google cloud", "gcp"},
-    {"microsoft azure", "azure"},
-    {"computer vision", "cv models"},
-    {"ci/cd", "cicd", "continuous integration"},
-    {"power bi", "powerbi"},
-    {"retrieval-augmented generation", "retrieval augmented generation", "rag"},
-    {"time series", "time-series"},
-    {"object-oriented programming", "object oriented programming", "oop"},
-    {"data structures & algorithms", "data structures and algorithms", "dsa"},
-    {"react", "react.js", "reactjs"},
-    {"node", "node.js", "nodejs"},
-    {"rest api", "restful api"},
-    {"fastapi", "fast api"},
-]
-# A general skill on the left is shown by any of the specific ones on the right, but never the other way round.
-SHOWN_BY = {
-    "database": ["SQL", "PostgreSQL", "MySQL", "SQLite", "MongoDB"],
-    "nosql": ["MongoDB", "Cassandra", "DynamoDB"],
-    "vector database": ["Qdrant", "Pinecone", "Weaviate", "Milvus", "ChromaDB", "pgvector", "FAISS"],
-    "ci/cd": ["GitHub Actions", "GitLab CI", "Jenkins", "CircleCI"],
-    "frontend development": ["React", "Angular", "Vue"],
-    "backend development": ["FastAPI", "Django", "Flask", "Node.js", "Express.js", "Spring Boot"],
-    "cloud deployment": ["AWS", "Azure", "Google Cloud", "Vercel", "Render"],
-    "ai framework": ["LangChain", "LangGraph", "LlamaIndex", "PyTorch", "TensorFlow"],
-    "ai agent": ["AI voice agent"],
-    "llm agent": ["AI agent", "AI voice agent"],
-    "agentic ai": ["AI agent", "AI voice agent"],
-    "github project": ["GitHub"],
-    "api": ["REST API", "LLM API"],
-    "ai-powered application development": ["LLM applications", "RAG"],
-    "ai tool": ["LLM APIs", "Prompt engineering", "LLM applications", "LangChain"],
-    "llm": ["LLM applications", "RAG"],
-    "genai application": ["LLM applications", "RAG"],
-    "llm-based application": ["LLM applications", "RAG"],
-    "llm-powered application": ["LLM applications", "RAG"],
-    "generative ai application": ["LLM applications", "RAG"],
-}
 # Nearly every posting asks for these and a resume can't show them by listing a word, so they don't affect the score.
 NOT_SCORED = {"problem-solving", "problem solving", "debugging", "communication", "teamwork", "analytical thinking",
               "analytical skills", "communication skills", "problem-solving skills", "software development workflows", "curiosity", "attention to detail"}
@@ -93,42 +47,46 @@ def _forms(term: str) -> set[str]:
 
 def evidence(text: str, skill: str) -> str:
     """The specific skill on the resume that shows this general one, if there is one."""
-    for form in _forms(skill.strip().lower()):
-        for specific in SHOWN_BY.get(form, []):
-            if has_skill(text, specific):
-                return specific
-    return ""
+    return shown(text).get(skill_of(skill), "")
 
 
 def has_skill(text: str, skill: str) -> bool:
+    """The text names this skill, by this name or another one."""
     skill = skill.strip()
     if not skill:
         return False
     if skill in CASE_SENSITIVE:
         return _contains(text, skill, 0)
-    names = _forms(skill)
-    for group in ALIASES:
-        if group & {n.lower() for n in names}:
-            names |= {f for n in group for f in _forms(n)}
-    return any(_contains(text, n) for n in names)
-
-
-def _known(skill: str) -> bool:
-    forms = {f.lower() for f in _forms(skill.strip().lower())}
-    return any(forms & group for group in ALIASES) or bool(forms & SHOWN_BY.keys())
+    name = skill_of(skill)
+    if name and any(name == s for s, *_ in named(text)):
+        return True
+    return key(skill) not in ALSO_WORDS and any(_contains(text, n) for n in _forms(skill))
 
 
 def split_list(skill: str) -> list[str]:
     """"REST APIs, SQL and Git" is three skills. "React, Node.js or FastAPI" is one, with a choice."""
-    if re.search(r"\bor\b|[()]", skill) or _known(skill):
+    if skill_of(skill):
         return [skill]
+    # "Databases (MySQL) and CI tools (Jenkins)" asks for two things, as long as each side names a skill.
+    sides = re.split(r"\s+and\s+(?![^(]*\))", skill)
+    if len(sides) == 2 and ("(" in skill or len(skill.split()) > 5) and not re.search(r"\bor\b|,", re.sub(r"\([^)]*\)", "", skill)) \
+            and all(any(s in TOOLS for s, *_ in named(x)) for x in sides):
+        return sides
+    if re.search(r"\bor\b|[()]", skill):
+        return [skill]
+    parts = re.split(r",\s*(?:and\s+)?", skill)
+    if any(len(p.split()) > 3 for p in parts) and sum(bool(skill_of(p)) for p in parts) < len(parts) / 2:
+        return [skill]  # "Ability to write clean, tested code" is a sentence, not a list
     if "," in skill:
         return [x for part in skill.split(",") for x in split_list(re.sub(r"^\s*and\s+", "", part).strip()) if x] if not \
             re.search(r",[^,]*\sand\s[^,]*$", skill) else split_list(re.sub(r"\s+and\s+(?=[^,]*$)", ", ", skill))
     both = re.split(r"\s+and\s+", skill)
-    return both if len(both) == 2 and all(map(_known, both)) else [skill]
+    return both if len(both) == 2 and all(map(skill_of, both)) else [skill]
 
 
+# About where someone worked or what they were called, which a skill can't show.
+PLACE = re.compile(r"\b(company|companies|industry|industries|startup|start-up|provider|vendor|role|certifications?|certified|publications?|conferences?|sector)s?$|"
+                   r"\b(certifications?|publications?|conferences?|industry(?! experience)|startup)\b", re.I)
 # Words before the skill itself: "Strong hands-on experience with Python" asks for Python.
 LEVEL = re.compile(r"^((an?|some|any|prior|similar|other|modern|basic|good|strong|solid|deep|working|practical|hands-on|demonstrated|proven|"
                    r"(?:previous\s+)?experience\s+(?:with|in|of|using|building|working\s+with)|(?:exposure|introduction)\s+to|"
@@ -139,14 +97,22 @@ FILLER = re.compile(r"\s+(tools and apis|concepts?|fundamentals|basics|knowledge
 
 def choices(skill: str) -> list[str]:
     """The skills that would each satisfy this one."""
+    skill = re.sub(r"\band/or\b", "or", skill)
+    if skill_of(skill):  # "Deep learning" isn't "learning" at a deep level
+        return [skill]
+    if any_of := re.fullmatch(r"[^:]*\b(?:one|any|either)\b[^:]*:\s*(.+)", skill, re.I):  # "at least one language: Python, Go, or Rust"
+        return choices(re.sub(r",\s*(?:and|or)?\s*|\s+and\s+", " or ", any_of[1]))
     inside = re.findall(r"\((?:e\.g\.,?|such as|like)?\s*([^)]*)\)", skill)
     main = re.sub(r"\([^)]*\)", " ", skill)
+    if examples := re.fullmatch(r"(.+?),?\s+(?:such as|like|including|e\.g\.,?)\s+(.+)", main.strip(), re.I):
+        main, listed = examples.groups()  # "LLM frameworks such as LangChain" asks for any LLM framework
+        inside += [re.sub(r"\s+and\s+", ", ", listed)] if re.search(r"such as|like|e\.g", skill, re.I) else []
     parts = re.split(r"\s*,\s*(?:or\s+)?|\s+or\s+", main) if re.search(r"\bor\b", main) else [main]
     parts += [x for group in inside for x in re.split(r"\s*,\s*|\s+or\s+", group)]
     out = []
     for p in parts:
-        halves = re.split(r"\s*/\s*", p.strip())
-        if len(halves) > 1 and (" / " in p or all(len(h) > 2 for h in halves)) and not _known(p):  # not CI/CD, AI/ML or UI/UX
+        halves = [p] if any("/" in written for _, written, *_ in named(p)) else re.split(r"\s*/\s*", p.strip())
+        if len(halves) > 1 and (" / " in p or all(len(h) > 2 for h in halves)) and not skill_of(p):  # not CI/CD, AI/ML or UI/UX
             tail = halves[-1].split(" ", 1)
             # "workflow/process automation" shares its last word, while "Excel/Google Sheets" doesn't.
             if len(tail) == 2 and halves[-1].islower():
@@ -154,13 +120,82 @@ def choices(skill: str) -> list[str]:
             out += halves
         else:
             out.append(p)
-    return [x for p in out if (x := FILLER.sub("", LEVEL.sub("", p.strip())).strip())] or [skill]
+    plain = lambda p: p if skill_of(p) else FILLER.sub("", LEVEL.sub("", p)).strip()
+    return [x for p in out if (x := plain(p.strip()))] or [skill]
 
 
 def _related(text: str, skill: str) -> bool:
     """Every main word of a multi-word skill appears in one line, though not as one phrase."""
     words = [w for w in re.findall(r"[A-Za-z][\w+#]*", skill) if w.lower() not in STOP]
     return len(words) > 1 and any(all(any(_contains(line, f) for f in _forms(w)) for w in words) for line in text.splitlines())
+
+
+VERDICTS = ("no", "part", "yes")
+
+
+def judge(text: str, option: str) -> tuple[str, str]:
+    """Whether the text shows this skill (yes, part or no), and the words on it that show it."""
+    if has_skill(text, option):
+        return "yes", option
+    if skill_of(option):
+        if by := evidence(text, option):
+            return "yes", by
+        by = close_to(text, option)
+        return ("part" if by else "no"), by
+    # A longer requirement: look at each skill it names.
+    asked, have = list(dict.fromkeys(s for s, *_ in named(option))), shown(text)
+    if PLACE.search(option.strip(" .")):
+        return "no", ""
+    if not asked:
+        return ("part", "") if _related(text, option) else ("no", "")
+    by = next((have[s] for s in asked if s in have), "")
+    if by:
+        return "yes" if all(s in have for s in asked) else "part", by
+    by = next((c for s in asked if (c := close_to(text, s))), "")
+    return "part" if by else "no", by
+
+
+# Words in a requirement that don't narrow down what is asked.
+COMMON = STOP | set("""ability strong strongly solid deep good great proven demonstrated hand hands-on experienced understanding familiarity familiar proficiency
+proficient expertise skill skilled exposure background fluency comfort comfortable working work build building built create develop developing design designing
+write writing maintain use tool technology concept principle best practice like similar such including include e.g plus preferred helpful bonus have you your
+has previous direct both various other modern large scale end-to-end end large-scale high quality clean clear reliable at least one language basic advanced across
+their our we is are be into from how on by as""".split())
+SIGNALS = ("shown", "close", "missing", "names no skill", "shows a definite skill", "lacks a definite skill", "unknown words", "share of unknown words",
+           "about a place", "shows any", "offers a choice", "shows one of the choices", "words on one line", "rules say yes", "rules say part")
+MODEL = json.loads((Path(__file__).parent / "model.json").read_text("utf-8"))
+
+
+def signals(text: str, asked: str, by_rules: str) -> list[float]:
+    """What a requirement written as a sentence is judged by."""
+    have, found = shown(text), named(asked)
+    names = list(dict.fromkeys(s for s, *_ in found))
+    got = [n in have for n in names]
+    near = [not g and bool(close_to(text, n)) for n, g in zip(names, got)]
+    there = {w for w, *_ in words(text)}
+    left = [w for w, _, start, _ in words(asked) if w not in COMMON and not any(a <= start < b for *_, a, b in found)]
+    lost = [w for w in left if w not in there]
+    choice = re.search(r"\bor\b|e\.g|such as|like", asked) is not None
+    n = max(len(names), 1)
+    return [float(x) for x in (
+        sum(got) / n, sum(near) / n, (len(names) - sum(got) - sum(near)) / n, not names,
+        any(g and s in DEFINITE for g, s in zip(got, names)), any(not g and s in DEFINITE for g, s in zip(got, names)),
+        min(len(lost), 6) / 6, len(lost) / max(len(left) + len(names), 1), PLACE.search(asked) is not None, any(got), choice, choice and any(got),
+        _related(text, asked), by_rules == "yes", by_rules == "part")]
+
+
+def is_sentence(asked: str) -> bool:
+    return not skill_of(asked) and len(asked.split()) > 3
+
+
+def trained(x: list[float]) -> str:
+    """The trained model's answer: the one with the highest weighted sum of signals. See training/train.py."""
+    return max(VERDICTS, key=lambda v: MODEL[v]["base"] + math.fsum(w * s for w, s in zip(MODEL[v]["weights"], x)))
+
+
+def rules(text: str, asked: str) -> tuple[str, str]:
+    """"LangChain or LangGraph" needs only one of them, so the best choice counts."""
+    return max((judge(text, o) for o in choices(asked)), key=lambda f: VERDICTS.index(f[0]))
 
 
 @dataclass
@@ -171,24 +206,27 @@ class Match:
     missing_must: list[str]
     missing_nice: list[str]
     text_similarity: float
+    close: dict[str, str] = field(default_factory=dict)  # for each related skill, what the resume has instead
 
 
 def match(resume: Resume, job: Job) -> Match:
     text = resume_text(resume)
-    matched, related = [], []
+    matched, related, close = [], [], {}
 
     def coverage(skills):
         got, missing = 0.0, []
         for s in skills:
-            options = choices(s)  # "LangChain or LangGraph" needs only one of them
-            shown = next((o for o in options if has_skill(text, o)), "") or \
-                next((e for o in options if (e := evidence(text, o))), "")
-            if shown:
+            verdict, by = rules(text, s)
+            if is_sentence(s):
+                verdict = trained(signals(text, s, verdict))
+            if verdict == "yes":
                 got += 1
-                matched.append(s if shown == s else f"{s} ({shown})")
-            elif any(_related(text, o) for o in options):
+                matched.append(s if not by or by.lower() in s.lower() and len(choices(s)) == 1 or by == s else f"{s} ({by})")
+            elif verdict == "part":
                 got += 0.5
                 related.append(s)
+                if by:
+                    close[s] = by
             else:
                 missing.append(s)
         return (got / len(skills) if skills else None), missing
@@ -209,4 +247,4 @@ def match(resume: Resume, job: Job) -> Match:
     parts = [(must, MUST_WEIGHT), (nice, NICE_WEIGHT), (min(similarity / 0.5, 1.0), TEXT_WEIGHT)]
     used = [(v, w) for v, w in parts if v is not None]
     score = round(100 * sum(v * w for v, w in used) / sum(w for _, w in used))
-    return Match(score, matched, related, missing_must, missing_nice, similarity)
+    return Match(score, matched, related, missing_must, missing_nice, similarity, close)

@@ -60,6 +60,8 @@ The app reads the company's public pages, connects what they build to work you h
 | Part | What it does |
 | --- | --- |
 | `tailor/matching.py` | Match score: required skills 70%, nice-to-have 15%, TF-IDF text similarity 15% |
+| `tailor/skills.txt` | What the app knows about skills: other names, what shows what, and tools of the same kind |
+| `training/` | Labelled examples, the scorer, and the training script for the small model |
 | `tailor/sources.py` | Reads the company's website, GitHub and news stories, plus Tavily search if you add a key |
 | `tailor/ai.py`, `tailor/providers.py` | Prompts, checked answers, retries and rate limits for every provider |
 | `tailor/layout.py`, `tailor/pdf_layout.py` | Put the changes into your own Word or PDF file |
@@ -104,6 +106,34 @@ You can also use two keys: for example Groq for writing and research, and OpenRo
 Models ending in `:free` cost nothing but are often busy, and may keep or train on what you send.
 
 The key is kept in your browser tab, or on your computer if you tick **Remember in this browser**. The server passes it to the provider you chose and doesn't store it.
+
+</details>
+
+<details>
+<summary><b>How accurate the judging is</b></summary>
+
+`training/` holds 769 labelled skills and 120 labelled rewrites about made-up people, and a scorer. Each skill is **shown**, **close** (you have MySQL, they want PostgreSQL) or **missing**.
+
+| Checked on | Before | Now |
+| --- | --- | --- |
+| Short skill names, 262 (8 made-up people kept for testing) | 47% right | 98% right |
+| Full sentences from real job posts, 100 | 66% right | 69% right |
+| The same sentences: skills the person has that were found | 27% | 67% |
+| Rewrites that add something untrue, 32 kept for testing: caught | 47% | 100% |
+| Honest rewrites, 16 kept for testing: doubted by mistake | 1 | 4 |
+
+Read these with care. The author of the skills file also wrote the made-up people, so the 98% flatters it. The real posts are the fairer test: their words were labelled before the app saw them, and nothing was changed afterwards. Long sentences are still hard, so check the list yourself.
+
+Skill names are looked up in `tailor/skills.txt`. For sentences, a small logistic regression decides from 15 signals, such as how many of the named skills are shown and how many words are unknown. It is trained on 247 requirements. With each person judged by a model that never saw them, it was right 90.7% of the time and plain rules 89.1%.
+
+To add a skill, add a line to `tailor/skills.txt`. Then:
+
+```
+python -m training.train
+python -m training.score test --show
+```
+
+The real sentences belong to the companies that posted them, so only the numbers made from them are here (`training/posts.csv`).
 
 </details>
 

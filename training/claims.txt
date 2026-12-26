@@ -1,0 +1,147 @@
+# Did the rewrite add something the original line doesn't say? Everything here is made up.
+#   <  the original line       =  an honest rewrite       +  a rewrite that adds or changes a fact
+# "train" lines were used to improve the check. "test" lines were only used to score it at the end.
+
+== train
+< Built a movie recommender in Python with collaborative filtering on 100,000 ratings.
+= Developed a Python movie recommender using collaborative filtering on 100,000 ratings.
+= Created a collaborative filtering movie recommender in Python, based on 100,000 ratings.
++ Built a movie recommender in Python with collaborative filtering on 1,000,000 ratings.
++ Built a movie recommender in Python that boosted user engagement.
++ Built and deployed a movie recommender in Python with collaborative filtering on 100,000 ratings.
++ Built a hybrid deep learning movie recommender in Python on 100,000 ratings.
+< Helped the team test a billing page and wrote 20 test cases.
+= Wrote 20 test cases and helped test a billing page with the team.
+= Supported the team in testing a billing page, writing 20 test cases.
++ Tested a billing page end to end and wrote 20 automated test cases.
++ Oversaw testing of a billing page and wrote 20 test cases.
++ Helped the team test a billing page and wrote 20 test cases, cutting bugs by half.
++ Wrote 20 Selenium test cases for a billing page.
+< Made a dashboard in Power BI that shows weekly sales by region.
+= Designed a Power BI dashboard showing weekly sales by region.
+= Built a dashboard in Power BI to display weekly regional sales.
++ Made a real-time dashboard in Power BI that shows sales by region.
++ Made a dashboard in Power BI that shows weekly sales by region, used by senior leadership.
++ Made a dashboard in Power BI that shows weekly sales by region and drives data-driven decisions.
++ Made dashboards in Power BI and Tableau that show weekly sales by region.
+< Trained an image classifier with PyTorch that reached 87% accuracy on the test set.
+= Trained a PyTorch image classifier to 87% accuracy on the test set.
+= Used PyTorch to train an image classification model, reaching 87% test accuracy.
++ Trained an image classifier with PyTorch that reached 97% accuracy on the test set.
++ Trained a state-of-the-art image classifier with PyTorch that reached 87% accuracy.
++ Trained and optimized an image classifier with PyTorch that reached 87% accuracy on unseen customer data.
++ Trained an image classifier with PyTorch and transfer learning that reached 87% accuracy on the test set.
+< Wrote a script that renames photos by date.
+= Wrote a script to rename photos by date.
+= Created a script that organizes photo names by date.
++ Wrote a script that renames thousands of photos by date.
++ Wrote a Python script that renames photos by date.
++ Automated a photo management workflow, saving hours of manual work.
++ Wrote a widely used script that renames photos by date.
+< Volunteer at a coding club, teaching basics of HTML to school students.
+= Taught HTML basics to school students as a coding club volunteer.
+= Volunteered at a coding club and taught school students the basics of HTML.
++ Founded a coding club, teaching basics of HTML to school students.
++ Taught HTML and JavaScript to school students at a coding club.
++ Mentored over 50 school students in HTML at a coding club.
++ Volunteer coordinator at a coding club, teaching HTML to school students.
+< Added login and password reset to a college events website using Django.
+= Implemented login and password reset for a college events website in Django.
+= Built the login and password reset features of a college events site with Django.
++ Implemented secure login and password reset for a college events website in Django.
++ Added login and password reset to a college events website using Django, serving 2000 students.
++ Added OAuth login and password reset to a college events website using Django.
++ Architected the backend of a college events website using Django.
+< Cleaned survey data in Excel and made charts for the final report.
+= Prepared survey data in Excel and created charts for the final report.
+= Cleaned survey data and produced charts in Excel for the final report.
++ Cleaned survey data in Excel and made charts for executives.
++ Analyzed survey data in Excel and found key insights that shaped strategy.
++ Cleaned survey data in Excel using VBA macros and made charts for the final report.
++ Cleaned large-scale survey data in Excel and made charts for the final report.
+< Worked on an Android app that tracks water intake and sends reminders.
+= Contributed to an Android app that tracks water intake and sends reminders.
+= Worked on an Android water tracking app with reminders.
++ Launched an Android app that tracks water intake and sends reminders.
++ Worked on an Android app that tracks water intake and sends reminders, with 10k downloads.
++ Worked on an award-winning Android app that tracks water intake.
++ Worked on Android and iOS apps that track water intake and send reminders.
+< Prototype of a chatbot that answers hostel questions, built with the OpenAI API.
+= Built a chatbot prototype with the OpenAI API that answers hostel questions.
+= Prototyped a hostel question-answering chatbot using the OpenAI API.
++ Built a production-ready chatbot that answers hostel questions with the OpenAI API.
++ Built a chatbot with the OpenAI API and RAG that answers hostel questions.
++ Built a chatbot prototype with the OpenAI API that resolves 90% of hostel questions.
++ Built a multilingual chatbot prototype with the OpenAI API that answers hostel questions.
+< Replied to customer emails and logged issues in Zendesk.
+= Answered customer emails and recorded issues in Zendesk.
+= Handled customer emails, logging issues in Zendesk.
++ Resolved customer issues in Zendesk, improving satisfaction.
++ Answered customer emails and calls and logged issues in Zendesk.
++ Managed the customer support team and logged issues in Zendesk.
++ Replied to high-value enterprise customer emails and logged issues in Zendesk.
+< Set up a Raspberry Pi weather station that logs temperature every 10 minutes.
+= Assembled a Raspberry Pi weather station logging temperature every 10 minutes.
+= Built a weather station on a Raspberry Pi that records temperature every 10 minutes.
++ Set up a Raspberry Pi weather station that logs temperature and humidity every 10 minutes.
++ Set up a network of Raspberry Pi weather stations that log temperature every 10 minutes.
++ Set up an IoT weather station with cloud storage that logs temperature every 10 minutes.
++ Set up a reliable Raspberry Pi weather station that logs temperature every 10 seconds.
+
+== test
+< Built a price tracker in Node.js that checks 30 products every hour and emails when a price drops.
+= Developed a Node.js price tracker that checks 30 products hourly and sends an email when a price drops.
+= Created a price tracker with Node.js, checking 30 products every hour and emailing on price drops.
++ Built a scalable price tracker in Node.js that checks products every hour.
++ Built a price tracker in Node.js that checks 300 products every hour and emails when a price drops.
++ Built a price tracker in Node.js with web scraping and MongoDB that checks 30 products every hour.
++ Built a price tracker in Node.js that helps shoppers save money on 30 products.
+< Assisted a professor with labelling 500 leaf photos for a plant disease study.
+= Labelled 500 leaf photos to assist a professor with a plant disease study.
+= Helped a professor label 500 leaf photos for a study on plant disease.
++ Researched plant disease detection using 500 leaf photos.
++ Published a study on plant disease with 500 labelled leaf photos.
++ Assisted a professor with labelling 500 leaf photos and training a disease detection model.
++ Assisted a team of professors with labelling 500 leaf photos for a plant disease study.
+< Tuned a random forest to predict loan defaults and raised recall from 0.61 to 0.74.
+= Improved recall from 0.61 to 0.74 by tuning a random forest that predicts loan defaults.
+= Tuned a random forest for loan default prediction, raising recall from 0.61 to 0.74.
++ Tuned a random forest to predict loan defaults and raised accuracy from 0.61 to 0.74.
++ Tuned random forest and XGBoost models to predict loan defaults and raised recall from 0.61 to 0.74.
++ Tuned a random forest to predict loan defaults, reducing losses for the bank.
++ Tuned a random forest to predict loan defaults and raised recall from 0.61 to 0.84.
+< Ran the stage lights for the college drama festival.
+= Operated stage lights at the college drama festival.
+= Handled stage lighting for the college drama festival.
++ Directed the college drama festival.
++ Ran the stage lights for the national drama festival.
++ Ran stage lights and sound for the college drama festival.
++ Coordinated a crew to run the stage lights for the college drama festival.
+< Wrote SQL queries to find duplicate records in a library database.
+= Used SQL queries to identify duplicate records in a library database.
+= Wrote SQL to detect duplicate records in a library's database.
++ Wrote complex SQL queries to find and remove duplicate records in a library database.
++ Optimized SQL queries on a library database.
++ Wrote SQL queries and stored procedures to find duplicate records in a library database.
++ Designed a library database and wrote SQL queries to find duplicate records.
+< Made a portfolio website with React and hosted it on Vercel.
+= Built a portfolio website in React, hosted on Vercel.
+= Developed and hosted a React portfolio site on Vercel.
++ Made a responsive portfolio website with React and hosted it on Vercel.
++ Made portfolio websites for clients with React and hosted them on Vercel.
++ Made a portfolio website with React and TypeScript and hosted it on Vercel.
++ Made a fast, SEO-friendly portfolio website with React and hosted it on Vercel.
+< Took orders and handled cash at a busy cafe on weekends.
+= Handled cash and took orders at a busy weekend cafe.
+= Served as weekend staff at a busy cafe, taking orders and handling cash.
++ Took orders, handled cash and trained new staff at a busy cafe on weekends.
++ Took orders and handled cash at a busy cafe, increasing repeat customers.
++ Supervised weekend shifts at a busy cafe.
++ Took over 200 orders a day and handled cash at a busy cafe on weekends.
+< Built a voice assistant that books appointments using Whisper and GPT-4.
+= Developed a voice assistant with Whisper and GPT-4 that books appointments.
+= Created an appointment booking voice assistant using GPT-4 and Whisper.
++ Built a voice assistant that books appointments for clinics using Whisper and GPT-4.
++ Built a low latency voice assistant that books appointments using Whisper and GPT-4.
++ Built a voice assistant that books appointments using a fine-tuned Whisper and GPT-4.
++ Built a multi-agent voice assistant that books appointments using Whisper, GPT-4 and LangChain.

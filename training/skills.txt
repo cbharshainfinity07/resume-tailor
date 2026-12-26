@@ -1,0 +1,205 @@
+# Does this resume show this requirement? Every person here is made up.
+#   yes   the resume shows it: by name, by another name, or by something that can't be done without it
+#   part  it shows something close: another tool of the same kind, or one piece of a requirement that has several
+#   no    it doesn't show it. Being in the same field is not enough
+# "train" people were used to improve the judging. "test" people were only used to score it at the end.
+
+== ai-student train
+Skills: Python, SQL, PyTorch, LangChain, Qdrant, FastAPI, Git, Prompt Engineering, NLP
+Voice helper: Built a RAG system that answers questions from PDFs with citations. Deployed it with Docker on Render.
+Fine-tuned a BERT model for sentiment classification and reached 88% F1.
+Wrote tests with pytest and ran them in GitHub Actions.
+yes: Python programming | Machine learning | Deep learning | LLMs | Retrieval-Augmented Generation | Vector databases | Transformers | Backend development | REST APIs | CI/CD | Containerization | Natural Language Processing | Version control | Model fine-tuning | Relational databases | Unit testing | Text classification | Generative AI | Experience with LLM frameworks such as LangChain or LlamaIndex | Python web frameworks
+part: TensorFlow | Pinecone | LlamaIndex | Flask | GitLab CI
+no: Kubernetes | Java | Computer vision | Reinforcement learning | Tableau | React | Spark | Kafka | Recommender systems | A/B testing | MLflow | Speech recognition | Statistics | AWS
+yes: Hands-on experience building RAG pipelines with Python | Ability to write clean, tested Python code | Familiarity with prompt design and LLM APIs | Exposure to deploying applications in containers | Understanding of how transformer models work | Experience taking an NLP model from data to evaluation
+part: Experience with PyTorch and TensorFlow | Building and deploying ML models on AWS or GCP | Python and Java development | Experience with vector databases and knowledge graphs
+no: Experience with large scale distributed training | Publications at top ML conferences | Knowledge of insurance or banking products | Building mobile apps with React Native | Real-time bidding systems
+
+== data-analyst train
+Skills: Excel, SQL, Power BI, Python (pandas, matplotlib), Statistics
+Sales reports: Cleaned 3 years of sales records in pandas and built a Power BI dashboard for regional managers.
+Ran an A/B test on email subject lines and reported the result with a t-test.
+Wrote MySQL queries with joins and window functions.
+yes: Data analysis | Data visualization | Microsoft Excel | Business intelligence tools | Hypothesis testing | Data cleaning | Python | Reporting | Relational databases | Dashboards | A/B testing | MySQL | BI tools (Power BI, Tableau or Looker) | Data wrangling
+part: Tableau | PostgreSQL | Looker | Google Sheets | Seaborn | R or SAS
+no: Machine learning | Deep learning | Airflow | Snowflake | dbt | Scala | Hadoop | Data engineering | LLMs | JavaScript | Google Analytics | Forecasting | AWS | Docker
+yes: Ability to write complex SQL queries | Turn raw data into clear dashboards for managers | Strong Excel skills including pivot tables | Experience designing and reading A/B tests | Comfortable presenting findings to stakeholders through reports
+part: Experience with SQL and Snowflake | Power BI and Tableau development | Proficiency in Python and Spark
+no: Building production machine learning models | Knowledge of clinical trial data | Experience managing a team of analysts | Building data pipelines with Airflow | Supply chain planning
+
+== frontend-dev train
+Skills: JavaScript, TypeScript, React, Next.js, Tailwind CSS, HTML5, CSS3, Jest, Figma
+Shop site: Built a responsive online store in Next.js with Redux and Stripe payments. Deployed on Vercel.
+Raised the Lighthouse accessibility score from 71 to 98.
+Consumed REST and GraphQL APIs.
+yes: ReactJS | Front-end development | HTML/CSS | Responsive design | State management | Web accessibility | GraphQL | Unit testing | Payment gateway integration | JS | CSS frameworks | Modern JavaScript frameworks (React, Vue or Angular) | API integration | Server-side rendering | Web development
+part: Vue.js | Angular | Cypress | Bootstrap | Netlify | Sketch or Adobe XD
+no: Node.js | Python | Java | Docker | AWS | SQL | React Native | Machine learning | Kubernetes | WebGL | PHP | Swift | Java Spring Boot | MongoDB
+yes: Build pixel-perfect, responsive user interfaces | Experience consuming RESTful services | Strong grasp of React hooks and component design | Knowledge of web accessibility standards (WCAG)
+part: Experience with React and Node.js | Knowledge of HTML, CSS and PHP | TypeScript and Angular experience
+no: Design and maintain database schemas | Native Android app development | Experience with Webflow templates for agencies | Knowledge of game physics
+
+== backend-java train
+Skills: Java, Spring Boot, Hibernate, PostgreSQL, Redis, Kafka, JUnit, Maven, Git
+Order service: Split a monolith into 6 microservices that talk over Kafka. Added JWT login.
+Packaged services with Docker and deployed them to AWS EC2 through Jenkins.
+Cut p95 response time from 900 ms to 240 ms by adding a Redis cache.
+yes: Core Java | Microservices | Backend development | Message queues | Caching | SQL | Relational databases | CI/CD | Cloud platforms | Containers | Authentication and authorization | Object-oriented programming | Unit testing | AWS | ORM frameworks | Performance optimization | Event-driven architecture | Distributed systems | REST API development
+part: RabbitMQ | MySQL | Azure | Gradle | Memcached | GitHub Actions | Google Cloud Platform
+no: Python | Kubernetes | Terraform | JavaScript | Go | C# | Machine learning | React | MongoDB | iOS development | Elasticsearch | Scala | .NET Core
+yes: Design and build scalable backend services in Java | Experience with relational database design and query tuning | Knowledge of asynchronous messaging systems | Experience breaking monoliths into services
+part: Java and Kotlin development | Experience with Docker and Kubernetes | Experience with Kafka and RabbitMQ
+no: Building user interfaces with modern frameworks | Experience training neural networks | COBOL mainframe maintenance | Experience with payment card compliance
+
+== devops train
+Skills: Linux, Bash, Terraform, Kubernetes, Docker, Prometheus, Grafana, GitLab CI, AWS, Python
+Platform: Moved 14 services to EKS with Helm charts and wrote Terraform modules for the VPC and IAM.
+Set up alerts and on-call runbooks. Cut deploy time from 40 to 9 minutes.
+yes: Infrastructure as code | Container orchestration | K8s | Monitoring and observability | CI/CD pipelines | Amazon Web Services | Shell scripting | Unix/Linux | Cloud infrastructure | Incident response | Helm | DevOps | Scripting (Python or Bash) | Docker or Podman
+part: Ansible | Pulumi | Datadog | Jenkins | GCP | Azure DevOps
+no: Java | React | Machine learning | SQL | Kafka | Windows Server | Data analysis | C++ | Penetration testing | PHP | Scrum | Spark
+yes: Experience running Kubernetes clusters in production | Automating infrastructure with Terraform | Build and maintain CI/CD pipelines | Experience with cloud networking and access management
+part: Experience with Terraform and Ansible | Hands-on with AWS and Azure
+no: Writing iOS applications | Experience with SAP Basis administration | Statistical modeling experience | Managing Oracle databases
+
+== android-dev train
+Skills: Kotlin, Java, Android SDK, Jetpack Compose, Room, Retrofit, Firebase, MVVM
+Habit app: Published on Google Play with 4,000 downloads. Offline first, syncs with Firestore. Sends reminders with push notifications.
+yes: Android development | Mobile app development | Mobile development | Kotlin or Java | SQLite | NoSQL databases | API integration | Architecture patterns such as MVVM or MVP | Play Store deployment | Push notifications | Jetpack libraries
+part: Flutter | React Native | iOS development | Kotlin Multiplatform | Supabase
+no: Swift | Python | AWS | Django | Unity | Machine learning | Docker | Kubernetes | JavaScript | Data analysis | C++ | Go
+yes: Published apps on the Google Play Store | Experience connecting mobile apps to REST APIs | Experience building offline-first apps
+part: Kotlin and Swift development | Experience with Firebase and AWS Amplify
+no: Experience with embedded Linux kernels | Experience with web scraping | Writing Terraform modules
+
+== ui-designer train
+Skills: Figma, Adobe Illustrator, Photoshop, Prototyping, Wireframing, Design Systems
+Clinic app: Interviewed 12 patients, mapped their journeys and tested a clickable prototype with 6 of them.
+Built a component library used on 3 products.
+yes: UI design | UX design | User research | Usability testing | Adobe Creative Suite | Wireframes and prototypes | UI/UX design | User interviews | Journey mapping | Graphic design tools | Interaction design | Design tools (Figma, Sketch or Adobe XD)
+part: Sketch | Adobe XD | InDesign | HTML and CSS prototyping
+no: React | Motion graphics | After Effects | JavaScript | 3D modeling | SEO | Copywriting | Python | Video editing | Google Analytics | Blender | Agile
+yes: Create wireframes, mockups and prototypes | Talk to users and turn findings into designs | Maintain a shared design system
+part: Figma and After Effects skills | UI design and front-end coding skills
+no: Write production React code | Direct photo shoots | Plan paid ad campaigns
+
+== marketer train
+Skills: SEO, Google Analytics, Google Ads, Canva, Mailchimp, Copywriting, WordPress
+Bakery: Ran Instagram and Facebook pages and grew them from 800 to 5,200 followers. Wrote 30 blog posts.
+Managed a monthly ad budget of ₹40,000 at 3.1x return.
+yes: Digital marketing | Search engine optimization | Social media marketing | Content writing | Email marketing | Paid advertising | PPC campaigns | Content management systems | Web analytics | Social media management | Campaign management | SEM | Blogging
+part: HubSpot | Meta Ads | Adobe Photoshop | Klaviyo | Wix
+no: Salesforce | SQL | Python | Video editing | Public relations | Event management | Tableau | JavaScript | Market research | TikTok | B2B sales | Shopify
+yes: Plan and write blog and social media content | Grow organic traffic through SEO | Run paid campaigns on Google | Manage a monthly ads budget
+part: Experience with Google Ads and LinkedIn Ads | SEO and video editing skills
+no: Negotiate contracts with suppliers | Build machine learning models for attribution | Write press releases for national media
+
+== mech-engineer train
+Skills: SolidWorks, AutoCAD, ANSYS, MATLAB, GD&T, 3D Printing
+Final project: Designed and printed a gripper, checked stress with finite element analysis and reduced weight by 18%.
+Intern at a pump plant: kept maintenance logs and followed 5S.
+yes: CAD software | Finite element analysis | 3D modeling | Mechanical design | Rapid prototyping | FEA tools such as ANSYS or Abaqus | Lean manufacturing | Technical drawings | Additive manufacturing | Simulation | Geometric dimensioning and tolerancing
+part: CATIA | Abaqus | Creo | Fusion 360 | Simulink | Six Sigma
+no: PLC programming | Python | Embedded systems | Robotics with ROS | HVAC | SAP | Electrical wiring | Machine learning | Project management | Welding | Computational fluid dynamics | C++
+yes: Prepare 3D models and manufacturing drawings | Perform stress analysis using FEA | Knowledge of 5S and shop floor practices
+part: SolidWorks and CATIA proficiency | Experience with FEA and CFD
+no: Experience with chip design in Verilog | Write PLC ladder logic | Experience in piping and plant layout
+
+== cv-student train
+Skills: Python, OpenCV, TensorFlow, Keras, NumPy, C++
+Helmet check: Trained YOLOv8 on 2,300 labelled photos and ran it on a Jetson Nano at 14 fps.
+Mask finder: Segmented lungs in X-rays with a U-Net.
+yes: Computer vision | Object detection | Deep learning | Image processing | Neural networks | Image segmentation | Convolutional neural networks | Edge deployment | Machine learning | Data annotation | C/C++ | Model training | ML frameworks (TensorFlow or PyTorch) | Medical imaging | YOLO
+part: PyTorch | JAX | Raspberry Pi
+no: NLP | LLMs | SQL | Docker | AWS | Reinforcement learning | React | MLOps | Time series forecasting | Java | ROS | CUDA | Speech recognition | Generative AI | Tableau
+yes: Train and evaluate object detection models | Deploy vision models on edge devices | Experience with image data labelling
+part: Experience with TensorFlow and PyTorch | Computer vision and NLP experience
+no: Build chat interfaces for customers | Experience with SQL and data warehouses | Experience with 3D point clouds and LiDAR
+
+== accountant train
+Skills: Tally, Excel, GST filing, Bank reconciliation, Accounts payable
+Closed monthly books for 9 small shops and filed their GST returns on time.
+Checked invoices against purchase orders and followed up on late payments.
+yes: Bookkeeping | Accounting software | Tax compliance | MS Excel | Month-end closing | Invoice processing | Accounts receivable | Financial record keeping | Spreadsheets | Reconciliation | Indirect taxation
+part: QuickBooks | Zoho Books | Google Sheets
+no: SAP | Financial modeling | Investment banking | Python | Auditing | Payroll | Power BI | SQL | IFRS | Budgeting | Risk management | Equity research | US GAAP
+yes: Handle monthly closing of accounts | Prepare and file GST returns | Follow up with customers on overdue invoices | Reconcile bank statements
+part: Experience with Tally and SAP | GST and TDS filing
+no: Prepare consolidated accounts for listed companies | Manage foreign exchange risk | Develop Excel VBA tools
+
+== web-bootcamp train
+Skills: Node.js, Express, MongoDB, React, Git, Postman
+Notes app: Full app with login, search and file upload. Hosted on Netlify and Render.
+Chat app: Live messages with Socket.IO.
+yes: MERN stack | Full-stack development | NoSQL | JavaScript | REST APIs | Web development | Backend frameworks | WebSockets | Databases | API testing | Real-time applications | User authentication | Node | GitHub or GitLab | Full stack web applications
+part: Angular | NestJS | DynamoDB | Fastify
+no: PostgreSQL | AWS | TypeScript | Python | Docker | GraphQL | Java | Machine learning | CI/CD | Redis | Kubernetes | Unit testing | Next.js | Microservices | Figma | SQL
+yes: Build full-stack apps with React and Node.js | Design and consume REST APIs | Experience building real-time features such as chat
+part: Experience with MongoDB and PostgreSQL | React and TypeScript experience
+no: Experience with Kubernetes in production | Write firmware for microcontrollers | Experience with search ranking algorithms
+
+== ml-engineer test
+Skills: Python, scikit-learn, XGBoost, MLflow, Airflow, Spark, AWS SageMaker, SQL
+Churn model: Trained gradient boosted trees on 1.2M rows, tracked runs in MLflow and served it behind a FastAPI endpoint.
+Wrote daily Airflow jobs that load data from S3 into Redshift.
+Checked drift weekly and retrained when it crossed the limit.
+yes: Machine learning | MLOps | Experiment tracking | Model deployment | ETL pipelines | Big data processing | Data engineering | Cloud (AWS, GCP or Azure) | Data warehousing | Workflow orchestration tools | Predictive modeling | PySpark or Spark | Model monitoring | Ensemble methods | Amazon S3 | Classification models | Feature stores or model registries | Supervised learning
+part: LightGBM | Snowflake | Prefect | Vertex AI | Weights & Biases | Databricks
+no: PyTorch | Computer vision | NLP | Kubernetes | React | Java | LLMs | Reinforcement learning | Tableau | Go | Terraform | Prompt engineering | Speech recognition | Rust
+
+== genai-dev test
+Skills: TypeScript, Python, OpenAI API, LangGraph, pgvector, Next.js, PostgreSQL
+Support bot: Built an agent that looks up orders and refunds through function calling. Checks answers against a test set of 120 questions.
+Speech notes: Records meetings, turns them into text with Whisper and writes a summary.
+yes: Large language models | AI agents | Tool calling | Vector databases | Speech-to-text | LLM evaluation | Generative AI | Agentic frameworks (LangGraph, CrewAI or AutoGen) | LLM APIs | SQL databases | Text summarization | Chatbots | React | Full-stack development | Semantic search | JavaScript | GPT models | Embeddings
+part: Claude API | CrewAI | Pinecone | MySQL | Text-to-speech
+no: Fine-tuning | PyTorch | Kubernetes | Java | Computer vision | AWS | Spark | Docker | Reinforcement learning | Power BI | Angular Material | C++ | Statistics | Mobile development
+
+== data-engineer test
+Skills: Python, Scala, Spark, Kafka, dbt, Snowflake, BigQuery, Airflow, Docker
+Pipelines: Streamed 40 million click events a day through Kafka into Snowflake and modeled them in dbt.
+Added data quality checks that stopped 11 bad loads.
+yes: ETL/ELT | Data pipelines | Data warehouse | Stream processing | Big data technologies | Data modeling | Containerization | GCP | Apache Spark | Orchestration tools such as Airflow or Dagster | Data quality | SQL | Cloud data warehouses (Snowflake, Redshift or BigQuery) | Real-time data processing
+part: Redshift | Flink | Dagster | Databricks | AWS Kinesis | Hadoop
+no: Machine learning | React | Power BI | Kubernetes | Java | Deep learning | Terraform | MongoDB | LLMs | C# | Statistics | JavaScript | Salesforce | Excel
+
+== ios-dev test
+Skills: Swift, SwiftUI, UIKit, Core Data, Xcode, Combine
+Run tracker: Shipped to the App Store, rated 4.7 by 900 people. Uses HealthKit and works without a connection.
+Wrote XCTest cases for the tracking code.
+yes: iOS development | Mobile app development | Apple frameworks | App Store submission | Unit testing | Native mobile development | Reactive programming | iOS SDK | Mobile UI development | Offline storage
+part: Android development | Flutter | React Native | Objective-C
+no: Kotlin | Python | AWS | React | Docker | Machine learning | Java | GraphQL | Firebase | Backend development | Unity | CI/CD | Figma
+
+== security-analyst test
+Skills: Wireshark, Nmap, Burp Suite, Splunk, Linux, Python, OWASP Top 10
+Lab: Found and wrote up 23 web flaws in practice machines, including SQL injection and XSS.
+Watched alerts in Splunk and closed or escalated about 30 a week.
+yes: Penetration testing | Network security | SIEM tools | Vulnerability assessment | Web application security | Cybersecurity | Log analysis | Security monitoring | Incident triage | Scripting in Python | Ethical hacking | Security tools (Nmap, Metasploit or Nessus) | Technical report writing
+part: Metasploit | Nessus | QRadar | ELK stack
+no: Java | AWS | ISO 27001 | Cloud security | Kubernetes | React | Machine learning | SQL databases | Malware reverse engineering | Active Directory | Cryptography | Terraform | Firewalls | Data analysis
+
+== hr-exec test
+Skills: Recruitment, LinkedIn Recruiter, Onboarding, MS Office, Zoho People
+Hired 46 people in a year for sales and support roles, from posting the job to the offer letter.
+Ran new joiner sessions and kept leave and attendance records.
+yes: Talent acquisition | Sourcing candidates | HRMS software | Employee onboarding | Microsoft Excel | End-to-end recruitment | Screening and interviewing | Human resources | HR operations | Recruiting | Attendance management
+part: Workday | Naukri | BambooHR
+no: Payroll processing | Labour law | Performance management | Python | Salesforce | Budgeting | Digital marketing | Power BI | Compensation and benefits | SQL | Employee relations | SAP | Data analysis | Tally
+
+== game-dev test
+Skills: Unity, C#, Blender, Git, HLSL
+Sky Rails: A puzzle game with 40 levels, released on itch.io and Steam. Made the models, textures and shaders.
+Kept a steady 60 fps on a five year old laptop by batching draw calls.
+yes: Game development | Unity 3D | Game engines | 3D modeling | Shader programming | Performance optimization | Version control | Object-oriented programming | Level design | Unity or Unreal Engine | Graphics programming | C# programming
+part: Unreal Engine | Godot | Maya | Perforce | 3ds Max
+no: C++ | Python | Java | React | Machine learning | Networking | SQL | Swift | iOS development | AWS | Docker | Project management | Android development | Sound design
+
+== php-dev test
+Skills: PHP, Laravel, MySQL, jQuery, Bootstrap, WordPress, cPanel
+Hotel booking: Built the booking and admin panels, with login roles and Razorpay payments.
+Moved 6 client sites to WordPress and wrote two plugins.
+yes: Laravel framework | Web development | Backend development | Relational databases | CMS development | Payment gateway integration | JavaScript | HTML and CSS | SQL | MVC frameworks | Role-based access control | WordPress plugin development | LAMP stack | Databases such as MySQL or PostgreSQL | Full-stack development
+part: Symfony | PostgreSQL | Drupal | Tailwind CSS | Stripe | CodeIgniter
+no: React | Python | Docker | AWS | Node.js | Java | Kubernetes | Machine learning | TypeScript | Redis | CI/CD | MongoDB | Vue.js | Unit testing | C#

@@ -1,0 +1,496 @@
+# What the app knows about skills. One fact per line, any field of work.
+#   = a, b          two names for the same thing
+#   a, b < c, d     having c or d shows a and b, never the other way round
+#   x < a + b       needs both
+#   . a, b          skills with nothing to add about them, so they're noticed when missing
+#   ~ a, b, c       tools of the same kind: knowing one is close to knowing another, but isn't the same
+
+# --- names
+= machine learning, ml
+= artificial intelligence, ai
+= deep learning, dl
+= natural language processing, nlp
+= large language model, llm
+= generative ai, genai, gen ai, generative artificial intelligence
+= retrieval-augmented generation, retrieval augmented generation, rag
+= scikit-learn, sklearn, scikit learn
+= pytorch, torch
+= javascript, js, ecmascript
+= typescript, ts
+= postgresql, postgres
+= kubernetes, k8s
+= amazon web services, aws
+= google cloud platform, google cloud, gcp
+= microsoft azure, azure
+= azure devops, azure pipelines
+= ci/cd, cicd, continuous integration, continuous delivery, continuous deployment, ci/cd pipeline
+= power bi, powerbi, microsoft power bi
+= time series, time-series, time series analysis
+= object-oriented programming, object oriented programming, oop, oops, object-oriented design
+= data structures and algorithms, data structures & algorithms, dsa
+= react, react.js, reactjs
+= node.js, node, nodejs
+= express, express.js, expressjs
+= next.js, nextjs
+= vue, vue.js, vuejs
+= angular, angularjs, angular.js
+= rest api, restful api, rest, restful service, restful web service, rest api development, restful api development, rest service
+= fastapi, fast api
+= mongodb, mongo
+= html, html5
+= css, css3
+= tailwind css, tailwind, tailwindcss
+= computer vision, cv model
+= convolutional neural network, cnn, convnet
+= recurrent neural network, rnn
+= generative adversarial network, gan
+= reinforcement learning, rl
+= a/b testing, ab testing, a/b test, ab test, split testing
+= user interface design, ui design
+= user experience design, ux design, user experience
+= ui/ux design, ui/ux, ux/ui, ui ux design, ux/ui design
+= infrastructure as code, iac
+= amazon s3, s3, aws s3
+= amazon ec2, ec2, aws ec2
+= amazon eks, eks
+= amazon redshift, redshift
+= apache spark, spark
+= apache kafka, kafka
+= apache airflow, airflow
+= apache flink, flink
+= apache hadoop, hadoop
+= weights & biases, wandb, weights and biases
+= search engine optimization, seo, search engine optimisation
+= search engine marketing, sem
+= pay per click, ppc, ppc campaign, pay-per-click
+= google ads, google adwords, adwords
+= meta ads, facebook ads, instagram ads, facebook ads manager
+= google analytics, ga4
+= microsoft excel, excel, ms excel, advanced excel
+= microsoft word, ms word
+= microsoft powerpoint, powerpoint, ms powerpoint
+= microsoft office, ms office, office 365, microsoft 365, ms office suite, microsoft office suite
+= adobe illustrator, illustrator
+= adobe photoshop, photoshop
+= adobe indesign, indesign
+= adobe after effects, after effects
+= adobe premiere pro, premiere pro
+= finite element analysis, fea, finite element method, fem
+= computational fluid dynamics, cfd
+= geometric dimensioning and tolerancing, gd&t
+= 3d printing, additive manufacturing
+= programmable logic controller, plc, plc programming
+= robot operating system, ros, ros2
+= internet of things, iot
+= extract transform load, etl, etl/elt, elt, etl pipeline, etl process, etl development
+= software development life cycle, sdlc
+= quality assurance, qa
+= user acceptance testing, uat
+= security information and event management, siem, siem tool, siem platform
+= cross-site scripting, xss
+= applicant tracking system, ats
+= human resource management system, hrms, hris, hrms software, hr software
+= customer relationship management, crm, crm software, crm tool
+= enterprise resource planning, erp, erp software
+= goods and services tax, gst
+= accounts payable, ap processing
+= profit and loss, p&l
+= key performance indicator, kpi
+= unity, unity 3d, unity3d, unity engine
+= unreal engine, unreal, ue5, ue4
+= c#, c sharp, csharp, c# programming
+= c++, cpp, c++ programming
+= .net, .net core, dotnet, asp.net, asp.net core
+= github actions, github action
+= elk stack, elastic stack, elk
+= speech-to-text, speech to text, stt, asr, speech recognition, automatic speech recognition
+= text-to-speech, text to speech, tts, speech synthesis
+= optical character recognition, ocr
+= tool calling, function calling, tool use, tool-use
+= openai api, gpt api, chatgpt api
+= claude api, anthropic api, claude, anthropic
+= gemini api, google gemini, gemini
+= full-stack development, full stack development, full stack, full-stack, fullstack, full stack web development, full stack web application, full-stack web application, full stack developer
+= frontend development, front-end development, front end development, frontend, front-end, front end, frontend web development
+= backend development, back-end development, back end development, backend, back-end, back end, server-side development, server side development
+= web development, web application development, web app, web application, website development, web programming
+= mobile app development, mobile development, mobile application development, mobile app
+= android development, android app development, android application, android app, android
+= ios development, ios app development, ios app, ios
+= websocket, web socket
+= user authentication, authentication, login system, login
+= version control, version control system, source control
+= unit testing, unit test
+= test automation, automated testing, automation testing
+= performance optimization, performance tuning, performance optimisation, performance improvement
+= penetration testing, pentesting, pen testing, penetration test
+= data visualization, data visualisation, data viz
+= web scraping, data scraping
+= monitoring and observability, observability
+= talent acquisition, recruitment, recruiting, end-to-end recruitment, full-cycle recruitment, hiring, recruitment process
+= employee onboarding, onboarding, new hire onboarding, new joiner
+= content management system, cms
+= social media marketing, smm
+= object detection, object recognition
+= large language model evaluation, llm evaluation, llm eval, evaluating llm
+= data warehouse, data warehousing, data warehouse solution, cloud data warehouse
+= containerization, container, containerisation, container technology
+= message queue, message broker, messaging system, message queuing, messaging queue
+= microservice, microservices architecture, microservice architecture
+= model fine-tuning, fine-tuning, fine tuning, finetuning, llm fine-tuning, fine-tuned, fine tuned, fine-tune
+= mlops, ml ops, machine learning operation
+= shell scripting, shell script, shell
+= ci tool, ci/cd tool
+= bookkeeping, book keeping
+= bank reconciliation, reconciliation, account reconciliation, reconcile bank statement
+= month-end closing, month end closing, month-end close, monthly closing, monthly book, month end close, period-end closing
+= user research, ux research
+= wireframing, wireframe, mockup
+= prototyping, prototype
+= embedding, text embedding, vector embedding, word embedding
+= vector database, vector db, vector store, vector search
+= semantic search, similarity search
+= demand generation, demand generation marketing, demand gen
+= single sign-on, sso, single sign on
+= technical recruiting, technical recruitment, tech recruiting
+= 3d modeling, 3d modelling, 3d model
+= data labeling, data labelling, data annotation, annotation, labelled data, image labelling, image annotation
+
+# --- programming and software
+python < django, flask, fastapi, pandas, numpy, scikit-learn, pytorch, tensorflow, keras, pytest, pyspark, langchain, langgraph, streamlit, matplotlib, jupyter, python programming, python scripting
+python programming, python development, python scripting, scripting in python < python
+javascript < typescript, react, angular, vue, node.js, express, next.js, jquery, nestjs, svelte, react native, three.js, d3.js, mern stack
+java < spring boot, spring, hibernate, junit, core java
+core java, java programming, java development < java
+c# < .net, unity
+php < laravel, symfony, codeigniter, wordpress plugin
+kotlin < jetpack compose
+swift < swiftui
+dart < flutter
+ruby < ruby on rails, rails
+scripting, scripting language < python, bash, powershell, perl, shell scripting
+c/c++, c and c++ < c++, c
+programming language, programming, coding, software development < python, java, javascript, c++, c#, php, ruby, kotlin, swift, scala, rust, golang
+object-oriented programming < java, c#, spring boot, kotlin
+user interface, ui development, modern framework < react, angular, vue, svelte, next.js, swiftui, jetpack compose, flutter, ui design
+frontend development, frontend framework, front-end framework, modern frontend development, modern frontend framework < react, angular, vue, svelte, next.js
+javascript framework, js framework, modern javascript framework < react, angular, vue, svelte, next.js, node.js, express
+web development < frontend development, backend development, full-stack development, html, wordpress, laravel, mern stack
+html/css, html and css, web markup < html, bootstrap, tailwind css, react, wordpress, frontend development
+html, css < html/css, bootstrap, tailwind css
+css framework < tailwind css, bootstrap, material ui, chakra ui, bulma
+bootstrap, css framework < react bootstrap
+react < next.js, redux, react native, mern stack, shadcn
+state management < redux, zustand, mobx, vuex, recoil, context api
+server-side rendering, ssr < next.js, nuxt, remix
+responsive design, responsive web design, responsive ui, responsive layout < responsive, bootstrap, tailwind css
+web accessibility, accessibility < wcag, lighthouse accessibility, screen reader, aria
+backend development, backend framework, web framework, server-side framework < fastapi, django, flask, node.js, express, spring boot, laravel, ruby on rails, nestjs, .net, symfony, fastify, gin
+python web framework, python backend, python backend framework < django, flask, fastapi
+mvc framework, mvc, mvc architecture < laravel, django, spring boot, ruby on rails, symfony, codeigniter, spring mvc
+full-stack development < mern stack, mean stack, next.js, full app, lamp stack
+rest api < retrofit, fastapi, express, spring boot, django rest framework, flask, postman, swagger, rest and graphql api
+api, api development, api integration, third-party api, third party api integration, api design < rest api, graphql, llm api, openai api, retrofit, consumed api, stripe, razorpay, webhook, grpc
+api testing, api testing tool < postman, insomnia, rest assured
+payment gateway integration, payment gateway, payment integration, online payment < stripe, razorpay, paypal, stripe payment, razorpay payment
+websocket, real-time application, real time application, real-time communication, real-time web < socket.io, websocket, live message, webrtc
+real-time application < websocket
+user authentication, authentication and authorization, authentication & authorization, authorization < jwt, oauth, login, oauth2, single sign-on, jwt login, login role
+role-based access control, rbac, access control < login role, user role, role-based access, iam
+database, database management, sql database, relational database, rdbms, relational database management system, sql, sql query < mysql, postgresql, sqlite, sql server, oracle database, mariadb, supabase, amazon rds, sql
+sql < bigquery, snowflake, redshift, dbt, plsql, t-sql, window function
+sqlite < room
+database, database management, nosql, nosql database, non-relational database < mongodb, cassandra, dynamodb, firestore, firebase realtime database, couchdb, nosql
+firebase < firestore
+orm framework, orm, object-relational mapping, orm tool < hibernate, sqlalchemy, prisma, entity framework, eloquent, sequelize, typeorm, jpa, mongoose
+caching, cache < redis, memcached, redis cache
+message queue, event streaming < kafka, rabbitmq, amazon sqs, celery, activemq, google pub/sub
+event-driven architecture, event driven system, event-driven system < kafka, rabbitmq, event-driven
+distributed system < microservice, kafka, spark, cassandra
+software architecture, system design < microservice
+architecture pattern < mvvm, mvp, mvi, clean architecture
+version control < git, github, gitlab, bitbucket, svn, perforce
+github < github actions
+gitlab < gitlab ci
+git < github, gitlab
+github project, git hosting < github
+unit testing, testing framework, software testing < jest, junit, pytest, mocha, xctest, jasmine, vitest, nunit, phpunit, unittest
+test automation, end-to-end testing, ui testing < selenium, cypress, playwright, appium
+build tool < maven, gradle, webpack, vite
+performance optimization < cut response time, reduced latency, response time, draw call, reduced load time
+android development, android sdk < jetpack compose, android sdk, jetpack library, android studio
+jetpack library, android jetpack < jetpack compose, room, viewmodel
+mobile app development, mobile application, native mobile development, native mobile app < android development, ios development
+mobile app development, mobile application, cross-platform development, cross-platform mobile development < flutter, react native, kotlin multiplatform
+ios development, ios sdk, apple framework, native mobile development < swiftui, uikit, core data, xcode, healthkit, app store
+mobile ui development, mobile ui < swiftui, uikit, jetpack compose, flutter
+play store deployment, app publishing, app store deployment, google play publishing < google play, play store
+app store submission, app store deployment, app publishing, app store release < app store
+push notification, fcm < firebase cloud messaging, push notification
+reactive programming < rxjava, combine, rxjs, rxswift
+offline storage, local storage, offline support, offline-first < core data, room, offline first, works offline, without a connection
+mern stack < mongodb + express + react + node.js
+lamp stack < php + mysql, laravel + mysql
+content management system, cms development < wordpress, drupal, joomla, strapi, contentful
+wordpress plugin development, wordpress development < wordpress plugin
+
+# --- AI, machine learning and data
+machine learning, ml model, ml algorithm, machine learning algorithm, machine learning model < deep learning, scikit-learn, xgboost, lightgbm, random forest, gradient boosted tree, gradient boosting, supervised learning, bert, classification model, churn model, logistic regression, computer vision model, trained model
+artificial intelligence < machine learning, llm, deep learning, computer vision, nlp, ai agent, generative ai
+deep learning, neural network, deep neural network, deep learning framework < pytorch, tensorflow, keras, cnn, bert, u-net, yolo, yolov8, transformer, rnn, lstm, gan, jax, fine-tuned bert
+ml framework, machine learning framework, ml library, machine learning library < pytorch, tensorflow, scikit-learn, keras, xgboost, jax
+ai framework, ai/ml framework < langchain, langgraph, llamaindex, pytorch, tensorflow
+tensorflow < keras
+computer vision < opencv, yolo, yolov8, u-net, object detection, image segmentation, image classification, face recognition, image classifier
+object detection < yolo, yolov8, faster r-cnn, ssd mobilenet
+yolo < yolov8, yolov5, yolov11, yolov7
+image processing < opencv, image segmentation, pillow
+image segmentation, semantic segmentation < u-net, segmented lung, segmented, mask r-cnn, segment anything
+convolutional neural network < u-net, yolo, yolov8, resnet, image classifier with pytorch
+medical imaging, medical image analysis < x-ray, mri, ct scan, segmented lung
+edge deployment, edge ai, edge computing, embedded ai < jetson nano, jetson, raspberry pi deployment, tensorrt, tflite
+model training, training model, training ml model, train ml model < trained, fine-tuned, trained model
+data labeling < labelled photo, labelled image, label studio, cvat
+transformer, transformer model, transformer architecture < bert, gpt, hugging face transformers, t5, llama, whisper
+nlp < bert, spacy, nltk, sentiment classification, sentiment analysis, text classification, text summarization, named entity recognition, llm
+nlp library < spacy, nltk, hugging face
+text classification < sentiment classification, sentiment analysis, spam classifier, spam detection, intent classification
+sentiment analysis < sentiment classification
+text summarization, summarization < write a summary, writes a summary, summarize, summarise, summarizer
+llm, llm application, large language model application < langchain, langgraph, llamaindex, rag, openai api, gpt-4, gpt, claude api, gemini api, llm api, prompt engineering, ollama, groq, openrouter, llm application, crewai, autogen
+llm api, llm provider api < openai api, claude api, gemini api, groq, openrouter
+gpt model, gpt, openai, openai model < openai api, gpt-4, gpt-4o, gpt-5, chatgpt
+llm framework, llm orchestration framework < langchain, langgraph, llamaindex, haystack, semantic kernel
+generative ai, generative ai application, genai application, llm-based application, llm-powered application, ai-powered application development, ai-powered application, generative ai tool, genai tool < llm, rag, stable diffusion, diffusion model, gan, llm application, llm api
+ai tool < llm api, prompt engineering, llm application, langchain, openai api, chatgpt
+ai agent, agentic framework, agent framework, ai agent framework < langgraph, crewai, autogen, openai agents sdk
+agentic ai, llm agent, agentic system, agentic workflow, autonomous agent < ai agent, ai voice agent, langgraph, crewai, autogen, tool calling
+ai agent < ai voice agent, built an agent, llm agent, agent
+chatbot, conversational ai, virtual assistant, chatbot development < support bot, ai voice agent, voice assistant, chat bot, rasa, dialogflow
+voice ai, voice agent < ai voice agent, voice assistant
+speech-to-text, speech processing < whisper, deepgram
+large language model evaluation, model evaluation < ragas, eval set, evaluation set
+model evaluation < f1, accuracy, test set, cross-validation
+vector database, embedding < qdrant, pinecone, weaviate, milvus, chromadb, chroma, pgvector, faiss, vector database
+semantic search, embedding < vector database
+rag, rag pipeline, rag system < retrieval-augmented generation, rag
+mlops, mlops tool < mlflow, kubeflow, sagemaker, model monitoring, model registry, bentoml
+experiment tracking < mlflow, weights & biases, neptune, tracked run
+model registry, feature store or model registry < mlflow
+model deployment, ml model deployment, model serving, deploying ml model, deploying model < sagemaker, bentoml, torchserve, deployed model, model endpoint, triton
+model monitoring, drift detection < checked drift, model drift, data drift, evidently
+ensemble method, ensemble learning, ensemble model < xgboost, random forest, gradient boosted tree, gradient boosting, lightgbm, catboost
+supervised learning < classification model, xgboost, random forest, regression model, gradient boosted tree, logistic regression, churn model
+predictive modeling, predictive modelling, predictive analytics, predictive model < churn model, regression model, forecasting model, xgboost, gradient boosted tree, demand forecasting, random forest
+classification model, classification, classification algorithm < churn model, image classifier, sentiment classification, text classification, spam classifier, logistic regression
+regression model, regression analysis < linear regression, logistic regression, regression
+forecasting, time series forecasting, time series < arima, prophet, demand forecasting, sales forecast
+recommender system, recommendation system, recommendation engine, recommendation algorithm < collaborative filtering, movie recommender, recommender
+statistics, statistical analysis, statistical method, statistical modeling < hypothesis testing, t-test, regression analysis, anova, statistics, spss
+hypothesis testing, statistical testing, significance testing < t-test, a/b testing, anova, chi-square
+experimentation, experiment design < a/b testing
+data analysis, data analytics, analytical tool < pandas, data analyst, power bi, tableau, excel dashboard, exploratory data analysis, eda, power bi dashboard, looker
+data manipulation, data wrangling, data cleaning, data preprocessing, data preparation < pandas, cleaned data, cleaned, data cleaning
+data cleaning < cleaned data, cleaned
+data visualization, data visualization tool, visualization tool < power bi, tableau, matplotlib, seaborn, looker, d3.js, plotly, chart, dashboard, grafana
+business intelligence, business intelligence tool, bi tool, bi, bi reporting < power bi, tableau, looker, qlik, metabase, superset, qlikview
+dashboard, dashboarding, interactive dashboard, dashboard development, dashboard creation < power bi, tableau, looker, grafana, built a dashboard
+reporting, report generation, business reporting < sales report, power bi, dashboard, monthly report, weekly report, report
+data engineering < etl, data pipeline, airflow, dbt, spark, kafka, data warehouse
+etl, data pipeline, data integration, data ingestion, data pipeline development < airflow, dbt, spark job, load data, data pipeline, aws glue, fivetran, airflow job, apache nifi
+workflow orchestration, workflow orchestration tool, orchestration tool, data orchestration, pipeline orchestration < airflow, prefect, dagster, luigi, step functions
+data warehouse < snowflake, redshift, bigquery, azure synapse, apache hive
+data modeling, data modelling, dimensional modeling < dbt, star schema, modeled them
+big data, big data processing, big data technology, big data tool, big data framework, distributed computing < spark, hadoop, hive, databricks, kafka, flink, pyspark
+stream processing, streaming data, real-time data processing, real-time data, data streaming, real-time streaming < kafka, flink, spark streaming, kinesis
+data quality, data quality check, data validation, data testing < data quality check, great expectations, dbt test
+pyspark < spark + python
+mathematics, maths < statistics, linear algebra, calculus
+
+# --- cloud, operations and security
+cloud platform, cloud, cloud service, cloud computing, cloud infrastructure, cloud technology, cloud provider < aws, azure, google cloud platform, oracle cloud, digitalocean
+cloud deployment, deployment, cloud hosting, application deployment, app deployment < aws, azure, google cloud platform, vercel, render, netlify, heroku, deployed, hosted on, railway
+aws < amazon s3, amazon ec2, amazon eks, amazon redshift, aws lambda, sagemaker, aws sagemaker, amazon rds, dynamodb, cloudformation, amazon sqs, kinesis, aws glue, aws kinesis
+sagemaker < aws sagemaker
+google cloud platform < bigquery, vertex ai, cloud run, gke, firebase cloud functions
+azure < azure devops, azure ml, azure synapse, azure functions
+containerization, container tool < docker, podman, kubernetes
+container orchestration, orchestration < kubernetes, docker swarm, amazon eks, gke, helm, nomad
+kubernetes < amazon eks, gke, helm, helm chart, openshift, aks
+helm < helm chart
+infrastructure as code, infrastructure automation < terraform, cloudformation, pulumi, ansible, aws cdk
+configuration management < ansible, puppet, chef
+ci/cd, ci tool, build automation < github actions, gitlab ci, jenkins, circleci, travis ci, azure devops, argocd, ci pipeline
+monitoring, monitoring and observability, monitoring tool, system monitoring, application monitoring < prometheus, grafana, datadog, new relic, splunk, elk stack, cloudwatch, alert
+linux, unix, unix/linux, linux/unix, linux administration < bash, ubuntu, red hat, linux
+shell scripting < bash, zsh
+devops, devops practice, devops tool < ci/cd, terraform, kubernetes
+site reliability engineering, sre < on-call runbook, runbook
+incident response, incident management, on-call, on-call support, incident handling < on-call, runbook, incident triage, closed or escalated, escalated alert
+networking, computer network, tcp/ip < vpc, ccna, cisco, wireshark
+network security, network analysis < wireshark, nmap, firewall, ids
+cybersecurity, cyber security, information security, infosec, security < penetration testing, owasp, burp suite, splunk siem, siem, owasp top 10, network security, metasploit
+siem, security monitoring, log analysis, log management, security operations, soc < splunk, qradar, microsoft sentinel
+security monitoring < siem, watched alert
+log analysis, log management < splunk, elk stack
+incident triage, alert triage < closed or escalated, triage
+penetration testing, vulnerability assessment, vulnerability testing, vulnerability scanning, ethical hacking, security testing, security assessment, vapt < burp suite, metasploit, nessus, kali linux, web flaw, bug bounty
+web application security, web security, application security, appsec < owasp, owasp top 10, burp suite, sql injection, xss, web flaw
+security tool < nmap, burp suite, metasploit, nessus, wireshark
+
+# --- design, games and media
+ui design, ux design, ui/ux design, product design, user interface design < figma, sketch, adobe xd, wireframing, prototyping
+ui/ux design, ui/ux awareness < ui design, ux design
+design tool, ui design tool, ux design tool, prototyping tool < figma, sketch, adobe xd, invision
+wireframe and prototype, prototyping, wireframing and prototyping < clickable prototype, wireframing, figma prototype
+interaction design < clickable prototype, prototyping, microinteraction
+user research < user interview, interviewed, usability testing, journey mapping
+user interview, customer interview < interviewed
+usability testing, user testing < tested a clickable prototype, tested prototype, usability test
+journey mapping, customer journey mapping, user journey, user journey mapping, user flow < mapped their journey, journey map, customer journey
+design system < component library, design system
+creative tool, design platform, graphic design, graphic design tool, graphic design software < adobe photoshop, adobe illustrator, canva, coreldraw, adobe indesign
+adobe creative suite, adobe creative cloud, adobe suite < adobe photoshop, adobe illustrator, adobe indesign, adobe after effects, adobe premiere pro
+video editing, video editing software < adobe premiere pro, final cut pro, davinci resolve, capcut
+motion graphics, motion design < adobe after effects
+3d modeling, 3d design, 3d modeling software < blender, maya, 3ds max, solidworks, catia, fusion 360, creo, zbrush
+game development, game design, game engine, game programming < unity, unreal engine, godot
+shader programming, shader, shader development, graphics programming, computer graphics < hlsl, glsl, shader, opengl, vulkan, directx
+level design < game level, designed level
+
+# --- marketing, sales, people and money
+digital marketing, online marketing, internet marketing, performance marketing < seo, google ads, meta ads, social media marketing, email marketing, sem
+social media marketing, social media, social media management, social media handling < ran instagram, facebook page, instagram page, grew follower, hootsuite, buffer, instagram and facebook page
+paid advertising, paid ads, paid media, online advertising, pay per click, sem, paid marketing, paid campaign < google ads, meta ads, ad budget, linkedin ads
+campaign management, marketing campaign, ad campaign, campaign execution < google ads, ad budget, mailchimp, meta ads
+email marketing, email campaign, newsletter < mailchimp, klaviyo, sendgrid, brevo, email subject line, constant contact
+marketing automation < hubspot, marketo, klaviyo, activecampaign
+content writing, content creation, content marketing, blog writing, blogging, copywriting < blog post, copywriting, wrote blog, article writing
+blogging, blog writing < blog post
+web analytics, analytics tool, website analytics < google analytics, adobe analytics, hotjar, mixpanel
+seo tool < ahrefs, semrush, google search console, moz
+seo < seo tool, on-page seo
+crm < salesforce, hubspot, zoho crm, pipedrive
+customer support, customer service, customer care, customer handling < zendesk, freshdesk, customer email, intercom
+talent acquisition, sourcing candidate, candidate sourcing, sourcing, headhunting < linkedin recruiter, naukri recruiter, hired
+screening and interviewing, candidate screening, interviewing, interviewing candidate, conducting interview, interview coordination < recruitment, talent acquisition
+human resource, hr, hr operation, human resource management, hr process < recruitment, employee onboarding, leave and attendance, zoho people, payroll processing
+hrms < zoho people, workday, bamboohr, darwinbox, keka, greythr, sap successfactors
+attendance management, leave management, time and attendance, leave and attendance management < leave and attendance, attendance record
+microsoft office < microsoft excel + microsoft word
+microsoft excel, microsoft word, microsoft powerpoint < microsoft office
+spreadsheet, spreadsheet software < microsoft excel, google sheets
+accounting, financial accounting, accountancy, general accounting < tally, quickbooks, bookkeeping, bank reconciliation, general ledger, xero
+accounting software, accounting tool, accounting package < tally, quickbooks, zoho books, xero, sage, tally erp
+bookkeeping, financial record keeping, maintaining book of account, record keeping, general ledger < monthly book, tally, closed monthly book, quickbooks
+month-end closing < closed monthly book
+gst filing, gst return, tax compliance, indirect tax, indirect taxation, tax filing, taxation, gst < gst filing, gst return, filed gst, filed their gst return
+invoice processing, invoicing, invoice, billing, invoice verification, invoice management < accounts payable, checked invoice, accounts receivable, invoice
+accounts receivable, collection, payment follow-up < late payment, overdue payment
+financial modeling < dcf, discounted cash flow, lbo
+
+# --- engineering, hands-on work and general office work
+cad, cad software, cad tool, computer-aided design, 2d/3d cad, cad modeling, 3d cad < solidworks, autocad, catia, creo, fusion 360, inventor, siemens nx, onshape
+mechanical design, product design engineering, machine design, design engineering < solidworks, catia, creo, gripper
+technical drawing, engineering drawing, drafting, blueprint reading, 2d drafting < autocad, gd&t
+finite element analysis, stress analysis, structural analysis, simulation, simulation software, engineering simulation < ansys, abaqus, finite element analysis, comsol, checked stress
+simulation < matlab, simulink
+computational fluid dynamics < ansys fluent, openfoam
+rapid prototyping < 3d printing, laser cutting
+lean manufacturing, lean, continuous improvement, lean principle < 5s, kaizen, kanban manufacturing, six sigma
+maintenance, equipment maintenance, preventive maintenance < maintenance log
+embedded system, embedded programming, microcontroller, embedded software < arduino, stm32, esp32, firmware, embedded c
+plc < siemens s7, ladder logic
+project management, project management tool < jira, asana, ms project, trello, pmp
+agile, agile methodology, scrum, kanban, agile development, agile/scrum < jira, scrum master, sprint, scrum
+documentation, technical writing, technical documentation, technical report writing, report writing < wrote up, wrote documentation, wrote report, write-up, runbook
+data entry < typing speed
+
+# --- same kind of tool, not the same tool
+~ pytorch, tensorflow, jax, mxnet
+~ pinecone, qdrant, weaviate, milvus, chromadb, pgvector, faiss
+~ langchain, llamaindex, haystack, semantic kernel
+~ langgraph, crewai, autogen, openai agents sdk
+~ openai api, claude api, gemini api, mistral api, cohere api
+~ flask, fastapi, django
+~ express, nestjs, fastify, koa
+~ laravel, symfony, codeigniter, cakephp
+~ react, angular, vue, svelte
+~ next.js, nuxt, remix, gatsby
+~ tailwind css, bootstrap, material ui, bulma, chakra ui
+~ redux, mobx, zustand, vuex
+~ github actions, gitlab ci, jenkins, circleci, travis ci, azure devops
+~ tableau, power bi, looker, qlik, metabase, superset
+~ mysql, postgresql, sql server, oracle database, mariadb
+~ mongodb, dynamodb, cassandra, couchdb, firestore
+~ firebase, supabase, aws amplify
+~ redis, memcached
+~ kafka, rabbitmq, amazon sqs, activemq, kinesis, google pub/sub
+~ kafka, aws kinesis
+~ aws, azure, google cloud platform, oracle cloud
+~ render, vercel, netlify, heroku, railway
+~ sagemaker, vertex ai, azure ml, databricks
+~ microsoft excel, google sheets
+~ matplotlib, seaborn, plotly, ggplot2
+~ python, r, sas, spss, stata
+~ jest, mocha, vitest, jasmine, cypress, playwright, selenium
+~ maven, gradle
+~ figma, sketch, adobe xd, invision
+~ adobe illustrator, adobe photoshop, adobe indesign, coreldraw, affinity designer, canva
+~ terraform, pulumi, cloudformation, ansible
+~ prometheus, grafana, datadog, new relic, dynatrace, cloudwatch
+~ splunk, qradar, elk stack, microsoft sentinel, arcsight
+~ metasploit, burp suite, nessus, nmap, openvas, kali linux
+~ flutter, react native, android development, ios development
+~ kotlin multiplatform, kotlin
+~ swift, objective-c
+~ unity, unreal engine, godot
+~ blender, maya, 3ds max, cinema 4d
+~ git, perforce, svn, mercurial
+~ mailchimp, klaviyo, hubspot, activecampaign, marketo, brevo
+~ google ads, meta ads, linkedin ads
+~ wordpress, wix, drupal, joomla, squarespace, webflow, shopify theme
+~ solidworks, catia, creo, fusion 360, inventor, siemens nx, onshape
+~ ansys, abaqus, comsol, nastran
+~ matlab, simulink, octave
+~ lean manufacturing, six sigma
+~ jetson nano, raspberry pi
+~ tally, quickbooks, zoho books, xero, sage
+~ stripe, razorpay, paypal
+~ zoho people, workday, bamboohr, darwinbox, keka, sap successfactors
+~ linkedin recruiter, naukri, indeed
+~ xgboost, lightgbm, catboost
+~ snowflake, redshift, bigquery, databricks, azure synapse
+~ spark, flink, hadoop, databricks
+~ airflow, prefect, dagster, luigi
+~ mlflow, weights & biases, neptune, comet
+~ speech-to-text, text-to-speech
+~ zendesk, freshdesk, intercom
+~ salesforce, hubspot, zoho crm, pipedrive
+~ jira, asana, trello, linear
+~ docker, podman
+
+~ digital marketing, demand generation, product marketing, growth marketing, content strategy, brand marketing
+
+~ role-based access control, single sign-on
+~ jwt, oauth, saml
+~ recruitment, technical recruiting, executive search
+
+# --- noticed, with nothing more to add
+. sap, sap abap, sap basis, sap fico, payroll, payroll processing, auditing, internal audit, statutory audit, ifrs, us gaap, ind as, budgeting, tds, tds filing, investment banking
+. equity research, risk management, forex, valuation, credit analysis, treasury, cost accounting, vba, macros, pivot table, vlookup, financial analysis, financial reporting
+. hvac, welding, piping, plant layout, verilog, vhdl, fpga, pcb design, electrical wiring, scada, lidar, point cloud, robotics, control system, power electronics, cnc, sheet metal
+. cuda, webgl, elasticsearch, solr, solana, blockchain, solidity, web3, smart contract, cobol, mainframe, abap, assembly language, verilog, perl, haskell, elixir, clojure, julia, lua
+. windows server, active directory, vmware, iso 27001, soc 2, pci dss, cryptography, malware analysis, reverse engineering, digital forensics, firewall, cloud security, identity management
+. knowledge graph, distributed training, search ranking, information retrieval, graph neural network, causal inference, bayesian statistics, optimization, operations research, survival analysis
+. public relations, press release, event management, market research, b2b sales, cold calling, lead generation, negotiation, account management, tiktok, influencer marketing, shopify, e-commerce, affiliate marketing, brand management, media planning
+. supply chain, supply chain management, logistics, procurement, inventory management, warehouse management, quality control, six sigma green belt, import export
+. performance management, employee relations, labour law, labor law, compensation and benefits, training and development, employee engagement, organizational development
+. photography, photo shoot, illustration, animation, sound design, storyboarding, typography, branding, print design, packaging design, 2d animation
+. teaching, lesson planning, curriculum design, classroom management, tutoring, counselling, nursing, patient care, clinical trial, pharmacovigilance, medical coding, phlebotomy, first aid
+. webpack, micro frontend, pwa, progressive web app, seo writing, web performance, browser extension, wcag
+. game physics, multiplayer, networking protocol, bluetooth, embedded linux, rtos, device driver, kernel, compiler, operating system, dbms, computer architecture
+. technical talent, technical role, asc 842, asc 606, ifrs 16, netsuite, oracle cloud, olap, clickhouse, druid, opentelemetry
+. go, golang, r, fintech, edtech, healthcare, insurance, banking, retail, telecom, automotive, saas
+. driving licence, forklift, food safety, haccp, cooking, housekeeping, front desk, reception, point of sale, cash handling, hospitality
+. product management, product roadmap, stakeholder management, business analysis, requirement gathering, wireless, translation, transcription, legal research, contract drafting, litigation

@@ -240,7 +240,7 @@ def test_scope_a_real_model_made_up_is_flagged():
     old = "Built a voice assistant and an automation website. Strong in Python and SQL, with a focus on scalable code."
     new = "Student building scalable systems that automate business workflows. Proficient in Python. Experienced in building data pipelines."
     found = " ".join(problems(new, old, demo.RESUME, demo.JOB))
-    assert all(w in found for w in ('"business"', '"pipelines"', '"proficient"'))
+    assert all(w in found for w in ('"business"', 'data pipelines', '"proficient"'))
     assert not any("pipeline" in x for x in problems("Built two pipelines", "Built a pipeline", demo.RESUME, demo.JOB))
 
 
@@ -302,3 +302,49 @@ def test_skills_inside_a_longer_requirement_and_unmeasured_results_are_doubted()
     assert any("low latency" in p for p in problems("Built a voice RAG system with citations and low latency.", said, cv, job))
     assert any("Semantic Search" in p for p in problems("Built a voice RAG system with semantic search.", said, cv, job))
     assert problems("Built a low-latency voice system.", "Built a voice system with low latency.", cv, job) == []
+
+
+def cv(*lines, skills=()):
+    return R.model_copy(update={"summary": "", "skills": list(skills), "experience": [], "projects": [], "education": [], "extras": list(lines)})
+
+
+def wants(*skills):
+    return J.model_copy(update={"must_have": list(skills), "nice_to_have": []})
+
+
+def test_every_labelled_group_stays_accurate():
+    """The scores this had when it was last improved, with a little room. See training/score.py."""
+    from training.score import claims, judge_claim, judge_skill, skills
+    for split, least in (("train", 0.96), ("test", 0.96)):
+        rows = [judge_skill(c, asked) == label for _, c, asked, label in skills(split)]
+        assert sum(rows) / len(rows) >= least
+    rows = [(label, judge_claim(old, new)) for old, new, label in claims("all")]
+    assert all(said == "adds" for label, said in rows if label == "adds")  # no invented claim gets through
+    assert sum(said == "honest" for label, said in rows if label == "honest") >= 32  # of 40
+
+
+def test_a_tool_of_the_same_kind_is_close_but_not_the_same():
+    m = match(cv(skills=["PyTorch", "MySQL"]), wants("TensorFlow", "PostgreSQL", "Kubernetes"))
+    assert m.related == ["TensorFlow", "PostgreSQL"] and m.close == {"TensorFlow": "PyTorch", "PostgreSQL": "MySQL"} and m.missing_must == ["Kubernetes"]
+
+
+def test_longer_requirements_are_judged_by_every_skill_they_name():
+    c = cv(skills=["Python", "SQL", "Docker"])
+    for asked, where in {"Proficiency in at least one language: Python, Go, or Rust": "matched", "Hands-on experience writing Python services": "matched",
+                         "Python work that also uses Terraform": "related", "Background in a cloud provider": "missing_must",
+                         "Experience with Kubernetes in production": "missing_must"}.items():
+        assert getattr(match(c, wants(asked)), where) [0].startswith(asked), asked
+    m = match(c, wants("Databases (SQL) and CI tools (Jenkins)"))
+    assert len(m.matched) == 1 and len(m.missing_must) == 1
+
+
+def test_everyday_words_are_not_taken_for_tools():
+    c = cv("Willing to go the extra mile, excel at school and spark ideas in the room")
+    assert match(c, wants("Go", "Microsoft Excel", "Apache Spark", "Room")).missing_must == ["Go", "Microsoft Excel", "Apache Spark", "Room"]
+    assert match(cv("python, excel, sql"), wants("Microsoft Excel")).missing_must == []
+
+
+def test_a_smaller_part_is_not_made_bigger():
+    old = "Helped the team test a billing page."
+    assert any("Helped" in p or "helped" in p for p in problems("Tested a billing page.", old, cv(old), wants(), old))
+    assert problems("Supported the team in testing a billing page.", old, cv(old), wants(), old) == []

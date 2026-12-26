@@ -26,7 +26,7 @@ export type Plan = {
   edits: { bullet_id: string; new_text: string; reason: string }[];
 };
 export type Match = {
-  score: number; matched: string[]; related: string[]; missing_must: string[]; missing_nice: string[]; text_similarity: number;
+  score: number; matched: string[]; related: string[]; close?: Record<string, string>; missing_must: string[]; missing_nice: string[]; text_similarity: number;
 };
 export type Review = {
   summary: string[];
