@@ -12,13 +12,15 @@ export type Work = {
   fit?: Fit & { for: string };
   /** What the AI said about the long requirements, and the details that was based on. */
   proof?: { for: number; answers: Answers };
+  /** The cover letter, as the person last left it. */
+  letter?: string | null;
   file: { name: string; data: string } | null; read: Resume | null; show: string[] | null;
 };
 const EMPTY: Work = {
   step: 0, isSample: false, resume: null, job: null, links: [], research: null, plan: null, accepted: null, useSummary: null,
   file: null, read: null, show: null,
 };
-const NO_KEY: Settings = { provider: "openrouter", key: "", model: "", photoProvider: "openrouter", photoKey: "", photoModel: "", researchModel: "", baseUrl: "", searchKey: "", remember: false };
+const NO_KEY: Settings = { provider: "openrouter", key: "", model: "", photoProvider: "openrouter", photoKey: "", photoModel: "", researchModel: "", baseUrl: "", searchKey: "", remember: true };
 
 function load<T>(store: Storage, name: string, fallback: T): T {
   try {
@@ -61,7 +63,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const saveSettings = useCallback((s: Settings) => {
     setSettings(s);
     save(sessionStorage, "ai", s);
-    if (s.remember) save(localStorage, "ai", s);
+    if (s.remember && (s.key || s.baseUrl || s.photoKey)) save(localStorage, "ai", s);
     else localStorage.removeItem("ai");
   }, []);
   const ready = !!settings.provider && !!settings.model && (!!settings.key || settings.provider === "custom");

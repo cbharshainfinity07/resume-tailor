@@ -35,6 +35,7 @@ CLAUDE_DEFAULT = "claude-opus-5-6"
 CLAUDE_FALLBACK = {"betas": ["server-side-fallback-2026-07-01"], "fallbacks": "default"}
 NOT_CHAT = re.compile(r"embed|whisper|tts|audio|image|imagen|veo|dall|moderation|realtime|transcri|guard|rerank|"
                       r"speech|live|aqa|sora|babbage|davinci|turbo-instruct|:batch$", re.I)
+GROQ_READS_PHOTOS = re.compile(r"qwen3\.\d+-27b|muse-spark|llama-4", re.I)
 MAX_WAIT = 65  # seconds; free plans often count usage per minute
 
 
@@ -73,6 +74,8 @@ class Provider:
         if self.name == "openrouter":
             self.photo_models = [m["id"] for m in found
                                  if "image" in ((m.get("architecture") or {}).get("input_modalities") or [])]
+        elif self.name == "groq":  # its list doesn't say, so go by the names in its documentation
+            self.photo_models = [m["id"] for m in found if GROQ_READS_PHOTOS.search(m["id"])] or None
         return [m["id"] for m in found]
 
     # ---- one question, one validated answer ----

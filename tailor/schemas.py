@@ -114,6 +114,20 @@ class Research(BaseModel):
     not_found: list[str]
 
 
+class Letter(BaseModel):
+    """The body of a cover letter. The app adds the greeting and the name."""
+    paragraphs: list[str]
+
+
+class Mended(BaseModel):
+    id: str
+    text: str
+
+
+class Mends(BaseModel):
+    lines: list[Mended]
+
+
 class BulletEdit(BaseModel):
     bullet_id: str
     new_text: str

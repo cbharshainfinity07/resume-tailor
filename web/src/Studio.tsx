@@ -1,7 +1,7 @@
 import { ArrowLeft, ArrowRight, Check, DownloadSimple, FileText, ImageSquare, Key, Minus, Trash, UserCircle, X } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { download, forPhotos, forResearch, post, type Answers, type Fit, type Found, type Job, type Match, type Tips, type Plan, type Research, type Resume, type Review } from "./api";
+import { download, forPhotos, forResearch, post, type Answers, type Fit, type Found, type Job, type Doubt, type Match, type Reading, type Tips, type Plan, type Research, type Resume, type Review } from "./api";
 import { lookUp, readPages } from "./github";
 import { checkedJobs, idOf, keepJob, mark, readBasis } from "./jobs";
 import { open } from "./main";
@@ -156,14 +156,14 @@ function Next({ step, children }: { step: number; children: ReactNode }) {
 }
 
 function ResumeStep() {
-  const { work, set, run, settings } = useStore();
+  const { work, set, run, settings, ready, setKeyOpen } = useStore();
   const r = work.resume;
   const read = ([file]: File[]) => {
     if (!file) return;
     const body = new FormData();
     body.append("file", file);
     run("Reading your resume", async (s) => ({ ...await post<{ resume: Resume; missed: string[] }>("resume", body, settings, s), data: await toBase64(file) }), ({ resume, missed, data }) =>
-      set({ resume, missed, read: resume, file: { name: file.name, data }, tips: null, isSample: false, job: work.isSample ? null : work.job, links: work.isSample ? [] : work.links, research: null, plan: null, accepted: null, useSummary: null, show: null }));
+      set({ resume, missed, read: resume, file: { name: file.name, data }, tips: null, letter: null, isSample: false, job: work.isSample ? null : work.job, links: work.isSample ? [] : work.links, research: null, plan: null, accepted: null, useSummary: null, show: null }));
   };
   const edit = (change: Partial<Resume>) => set({ resume: { ...r!, ...change }, research: null, plan: null, accepted: null, useSummary: null, show: null });
   return (
@@ -171,6 +171,7 @@ function ResumeStep() {
       <section>
         <h1>{r ? "Check what was read" : "Start with your resume"}</h1>
         <p className="lead">{r ? "Fix any mistakes here. Everything after this step is based on it." : "The app reads it once, then you can reuse it for every job."}</p>
+        {!ready && !r && <div className="guide start"><strong>First, connect an AI model</strong><p>It takes about two minutes and can be free. The app shows you each step.</p><button className="btn solid" onClick={() => setKeyOpen(true)}>Get started</button></div>}
         <DropZone accept=".pdf,.docx" onFiles={read} icon={<FileText size={34} aria-hidden />} title={r ? "Upload a different resume" : "Drop your resume here, or choose a file"} note="PDF or Word, up to 10 MB" />
         {r && <>
           {!!work.missed?.length && <div className="second" role="note"><strong>These lines weren’t copied. Add the ones that matter below.</strong><ul className="plain">{work.missed.map((l) => <li key={l}>{l}</li>)}</ul></div>}
@@ -214,7 +215,7 @@ function JobStep() {
     body.append("text", text);
     photos.forEach((p) => body.append("photos", p));
     run("Reading the job opening", (s) => post<Job>("job", body, photos.length ? forPhotos(settings) : settings, s), (job) =>
-      set({ job, tips: null, isSample: false, resume: work.isSample ? null : work.resume, links: [], research: null, plan: null, accepted: null, useSummary: null, show: null }));
+      set({ job, tips: null, letter: null, isSample: false, resume: work.isSample ? null : work.resume, links: [], research: null, plan: null, accepted: null, useSummary: null, show: null }));
   };
   const edit = (change: Partial<Job>) => {
     const job = { ...j!, ...change };
@@ -402,14 +403,14 @@ function TailorStep() {
   const safe = useMemo(() => review?.edits.filter((e) => !e.problems.length).map((e) => e.id) ?? [], [review]);
   const accepted = work.accepted ?? safe;
   const useSummary = work.useSummary ?? (!!review && !review.summary.length);
-  const [look, setLook] = useState<{ pages: string[]; notes: string[] } | null>(null);
+  const [look, setLook] = useState<{ pages: string[]; notes: string[]; reading: Reading } | null>(null);
   const choices = { resume, job, plan, accepted, use_summary: useSummary, projects: work.show };
   const inOwn = { ...choices, file: work.file?.data ?? "", file_name: work.file?.name ?? "", read: work.read };
   const wanted = plan && review && work.file && work.read ? JSON.stringify([accepted, useSummary, work.show, plan]) : "";
   useEffect(() => {
     if (!wanted) return setLook(null);
     const stop = new AbortController();
-    const wait = setTimeout(() => post<{ pages: string[]; notes: string[] }>("preview", inOwn, undefined, stop.signal)
+    const wait = setTimeout(() => post<{ pages: string[]; notes: string[]; reading: Reading }>("preview", inOwn, undefined, stop.signal)
       .then(setLook).catch((e: Error) => { if (e.name !== "AbortError") { setLook(null); setError(e.message); } }), 250);
     return () => { clearTimeout(wait); stop.abort(); };
   }, [wanted]);
@@ -450,7 +451,10 @@ function TailorStep() {
             {!work.isSample && <button className="btn quiet" onClick={() => { set({ step: 5 }); scrollTo({ top: 0 }); }}>Compare all your jobs</button>}
           </div>
           {own && look && look.notes.length > 0 && <div className="second" role="note"><strong>In your layout, these stay different</strong><ul className="plain">{look.notes.map((n) => <li key={n}>{n}.</li>)}</ul></div>}
+          {own && look && <CanBeRead reading={look.reading} plain={() => save(false)} />}
+          {!own && <p className="small muted">The Word file has one column, real headings and no tables, which hiring software reads best.</p>}
           {own && !pdf && <p className="small muted">The picture shows the wording. Your Word file keeps its own design.</p>}
+          <CoverLetter />
         </>}
       </section>
       <aside>
@@ -459,6 +463,55 @@ function TailorStep() {
         ? look.pages.map((p, i) => <img key={i} className="sheet" src={p} alt={`Page ${i + 1} of your tailored resume`} />)
         : <Paper resume={resume!} plan={plan} accepted={accepted} useSummary={useSummary} show={show} />}</aside>
     </div>
+  );
+}
+
+/** Many employers' software copies the text out of a resume before a person sees it. */
+function CanBeRead({ reading, plain }: { reading: Reading; plain: () => void }) {
+  const bad = reading.some((r) => !r.ok);
+  return (
+    <section className={`fit${bad ? " blocked" : ""}`}>
+      <h2>{bad ? "Hiring software may misread this file" : "Hiring software can read this file"}</h2>
+      <ul className="skills">{reading.map((r) => (
+        <li key={r.text} className={r.ok ? "" : "gap"}>{r.ok ? <Check weight="bold" aria-label="Fine:" /> : <X weight="bold" aria-label="Problem:" />}<div className="asked">{r.text}</div></li>))}</ul>
+      {bad && <p className="small">For online forms, the <button className="link" onClick={plain}>plain Word file</button> is safer. You can still email this one to a person.</p>}
+    </section>
+  );
+}
+
+function CoverLetter() {
+  const { work, set, run, settings, setError } = useStore();
+  const { resume, job, research, letter } = work;
+  const [doubts, setDoubts] = useState<Doubt[]>([]);
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    setCopied(false);
+    if (!letter?.trim()) return setDoubts([]);
+    const stop = new AbortController();
+    const wait = setTimeout(() => post<{ doubts: Doubt[] }>("review/letter", { resume, job, research, text: letter }, undefined, stop.signal)
+      .then((r) => setDoubts(r.doubts)).catch(() => {}), 300);
+    return () => { clearTimeout(wait); stop.abort(); };
+  }, [letter, resume, job, research]);
+  const write = () => run("Writing your cover letter", (s) => post<{ text: string }>("letter", { resume, job, research }, settings, s), (r) => set({ letter: r.text }));
+  const words = letter?.trim().split(/\s+/).length ?? 0;
+  return (
+    <section className="letter">
+      <h2>Cover letter</h2>
+      {letter == null ? <>
+        <p className="muted">A short letter for this job, made only from what’s on your resume{research ? " and what the app found about the company" : ""}.</p>
+        <button className="btn line" onClick={write}>Write a cover letter</button>
+      </> : <>
+        <p className="muted" id="letter-help">Change anything you like, so it sounds like you. {words} words.</p>
+        <textarea aria-label="Cover letter" aria-describedby="letter-help" rows={14} maxLength={12000} value={letter} onChange={(e) => set({ letter: e.target.value })} />
+        <div aria-live="polite">{doubts.map((d) => <div key={d.sentence} className="doubt"><p className="small">“{d.sentence}”</p><Problems items={d.problems} /></div>)}
+          {!doubts.length && !!words && <p className="works"><Check weight="bold" aria-hidden /> Nothing found that your resume doesn’t back up. Read it once more before you send it.</p>}</div>
+        <div className="actions">
+          <button className="btn solid" disabled={!words} onClick={() => navigator.clipboard.writeText(letter).then(() => setCopied(true), () => setError("Your browser didn’t allow copying. Select the text and copy it."))}>{copied ? "Copied" : "Copy letter"}</button>
+          <button className="btn line" disabled={!words} onClick={() => download("letter", { resume, job, text: letter }).catch((e) => setError(e.message))}>Download as Word</button>
+          {!work.isSample && <button className="btn quiet" onClick={write}>Write it again</button>}
+        </div>
+      </>}
+    </section>
   );
 }
 
@@ -526,6 +579,7 @@ export function Studio() {
         <p className="small muted">Your files go to the AI service you choose. {user ? null : "Your work stays in this browser. Sign in to save it."}
           {user && <span role="status">{work.isSample ? "The sample isn’t saved." : saving === "failed" ? `Not saved yet: ${account.why}` : saving === "saving" ? "Saving..." : resume ? "Saved to your account." : ""}</span>}</p>
         {user && saving === "failed" && <button className="btn quiet" onClick={account.saveNow}>Try again</button>}
+        <a className="small" href="/privacy" onClick={(e) => { e.preventDefault(); open("/privacy"); }}>Your data</a>
         {site.source && <a className="small" href={site.source}>Source code</a>}
         {!resume && !job && <button className="btn quiet" onClick={loadSample}>Load a sample</button>}
         {!user && <button className="btn quiet" onClick={erase}><Trash aria-hidden /> Erase everything</button>}

@@ -114,7 +114,7 @@ def test_research_uses_real_pages_and_keeps_contact_details_private(monkeypatch)
 
 
 def test_tailoring_leaves_out_contact_details():
-    ai, sent = service(demo.PLAN.model_dump_json())
+    ai, sent = service(demo.PLAN.model_dump_json(), '{"lines": []}')
     assert Tailor(ai).tailor(R, J, demo.RESEARCH).edits
     assert R.email not in sent[0].content.decode() and R.name not in sent[0].content.decode()
 
@@ -368,3 +368,20 @@ def test_quotes_must_be_real_words_of_the_resume():
     skills = "Python, Google Analytics, SEO, Google Ads\nLed a team of 4, and trained them"
     assert quoted(skills, "Google Analytics, Google Ads")
     assert not any(quoted(skills, q) for q in ("Google Analytics, Kafka", "Google, SEO", "Python, team of 4", "SEO Python"))
+
+
+def test_groq_photo_models_are_known_by_name():
+    ai, _ = service((200, {"data": [{"id": "openai/gpt-oss-120b"}, {"id": "qwen/qwen3.8-27b"}]}), name="groq")
+    ai.models()
+    assert ai.photo_models == ["qwen/qwen3.8-27b"]
+
+
+def test_eligibility_sees_the_work_and_how_long_it_lasted():
+    from datetime import date
+    long, now = ai_module._length, date(2026, 12, 27)
+    assert long("2024 - Present", now) == "2.0 to 3.0 years" and long("Mar 2024 - Present", now) == "2.8 years"
+    assert long("May 2026 - Jul 2026", now) == "3 months" and long("03/2023 – 08/2024", now) == "1.5 years"
+    assert long("2023 - 2024", now) == "up to 2.0 years" and long("2025", now) == long("", now) == ""
+    ai, sent = service(json.dumps({"conditions": []}))
+    Tailor(ai).eligibility(R, J)
+    assert R.experience[0].bullets[0] in sent[0].content.decode()

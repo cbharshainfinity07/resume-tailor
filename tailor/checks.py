@@ -25,6 +25,11 @@ PART_OF_IT = ("help", "assist", "support", "contribut", "participat", "worked on
 HELPED = PART_OF_IT[:7]
 
 
+# A result is a fact, but why it happened is a second claim.
+RESULT = re.compile(r"\b(rais|gr[eo]w|increas|improv|reduc|cut|boost|lift|doubl|tripl|sav|lower|drop|speed|sped|short|gain|reach)\w*\b.*\d", re.I)
+CAUSE = re.compile(r"\b(through|thanks to|via|resulting|leading to|driving|driven by|because of|by(?! (?:about |over |around |nearly |almost )?[\d₹$€£]))\b", re.I)
+
+
 def _root(word: str) -> str:
     """So "built", "building" and "builds" are one word."""
     w = {"built": "build", "made": "make", "wrote": "write", "written": "write", "ran": "run", "taught": "teach", "kept": "keep", "found": "find", "took": "take",
@@ -121,6 +126,8 @@ def problems(new: str, context: str, resume: Resume, job: Job, line: str = "") -
             capital = word[0].isupper() and not new.startswith(word)
             found.append(f"Mentions {word}, which isn't in {'this entry' if has_skill(whole, word) else 'your resume'}" if capital
                          else f'Says "{word}", which the original doesn\'t')
+    if RESULT.search(line) and CAUSE.search(new) and not CAUSE.search(line):
+        found.append("Says what caused the result, which the original line doesn't")
     for part in PART_OF_IT:
         if part in line.lower() and not any(x in new.lower() for x in (HELPED if part in HELPED else (part, "prototyp"))):
             found.append(f'Leaves out "{re.search(re.escape(part) + r"[a-z]*", line.lower())[0]}", which makes your part sound bigger')
@@ -128,9 +135,77 @@ def problems(new: str, context: str, resume: Resume, job: Job, line: str = "") -
     return list(dict.fromkeys(found))
 
 
+# "I haven't used Docker yet" is honest, so the skill in it isn't a claim.
+NOT_YET = re.compile(r"\b(?:haven[’']t|have not|not yet|never|don[’']t|do not|want(?:ing)? to learn|(?:keen|eager|happy|ready|excited|like|love|hope) to (?:learn|build|grow)|"
+                     r"learning|new to|yet to)\b", re.I)
+
+
+# Words any letter needs, which claim nothing about the person.
+LETTER = set("""role position job post posting opening company team work application apply applying letter dear hiring manager regards sincerely thank thanks
+match matches align aligns fit fits suit suits relate related relevant similar close same first second last also most more well very much many few new next kind part thing way lot
+would like want hope happy glad welcome interested interests interest look looking forward chance talk discuss speak call meet hear learn more tell
+because since so that if whether then now today recently currently always often each time year month week day day-to-day mattered matter matters mean means meant
+problem problems solve solving larger bigger smaller version tried try trying spot spotting help helping useful need needs ask asks asked calls mention mentions
+yet there here where these this what how why who one two three both between about during before after again still already bring brings give gives
+experience background example detail share show shows see seen know find found think does did scale current intern internship
+student graduate degree course job project result idea question answer reason example real own every everything something someone people person""".split())
+WISH = re.compile(r"\b(?:would|could|[’']d|want|hope|like to|happy to|glad to|welcome|look(?:ing)? forward|interest(?:s|ed)?|keen)\b", re.I)
+
+
+MY_PAST = re.compile(r"\b(?:my\s+(?:\w+\s+)?(?:experience|work|background|skills?|training|time)|I\s+(?:have|had|already)|I[’']ve)\b(?!\s+not|n[’']t).*", re.I | re.S)
+
+
+def letter_problems(text: str, resume: Resume, job: Job, research: Research | None = None) -> list[dict]:
+    """Sentences of a cover letter that claim something about the person the resume doesn't say.
+
+    A letter may talk about the job and the company, so only sentences about the person are held to the resume."""
+    mine = resume_text(resume)
+    around = " ".join([mine, resume.name, job.model_dump_json(), research.model_dump_json() if research else ""])
+    have, known = shown(mine), shown(around)
+    name = next(iter(re.findall(r"[^\W\d_]{3,}", job.company.lower())), "")
+    out = []
+    for sentence in re.split(r"(?<=[.!?])\s+|\n+", text):
+        about_me = re.search(r"\b(?:I|I[’'](?:ve|m|d)|me|my|mine|myself)\b", sentence, re.I) is not None
+        there, skills = (mine, have) if about_me else (around, known)
+        theirs = not about_me or re.search(r"\b(?:you|your|their)\b", sentence, re.I) or bool(name) and name in sentence.lower()
+        found = [f"Says {n}, which isn’t in your resume" + (" or the job details" if theirs else "")
+                 for n in sorted(_numbers(sentence) - _numbers(around if theirs else mine))]
+        if not (about_me and NOT_YET.search(sentence)):
+            for skill, written, *_ in named(sentence):
+                if skill not in skills and not has_skill(there, written) and not _nearly(there, written) and not evidence(there, written):
+                    found.append(f"Mentions {written}, which isn’t in your resume" + ("" if about_me else " or the job details"))
+        if about_me:
+            found += [f"Says “{w}”, which your resume doesn’t" for w in (*INFLATED, *QUALITY) if has_skill(sentence, w) and not has_skill(mine, w)]
+            # A hope isn't a claim. What someone did has to be on the resume.
+            claim = sentence
+            if WISH.search(sentence) or NOT_YET.search(sentence):
+                claim = m[0] if (m := MY_PAST.search(sentence)) else ""  # "I'd like to help, because my experience with..."
+            backing = " ".join([mine, resume.name, job.title, job.company, *(w.name for w in (research.company_work if research else []))])
+            said = " ".join(found).lower()
+            new = [w for w in _unbacked(re.sub(r"\b\w+n[’']t\b|[’'](?:ve|m|d|ll|re|s)\b", " not ", claim), f"{backing} {' '.join(LETTER)}", PLAIN | ABOUT)[1] if w.lower() not in said]
+            if new:
+                found.append(f"Your resume doesn’t mention {', '.join(f'“{w}”' for w in new[:4])}. Keep this only if it’s true")
+        if found:
+            out.append({"sentence": sentence.strip(), "problems": list(dict.fromkeys(found))})
+    if gaps := re.findall(r"\[[^\]\n]{2,40}\]", text):
+        out.append({"sentence": gaps[0], "problems": ["Fill in or remove this blank"]})
+    return out
+
+
 def _addresses(text: str) -> set[str]:
     """Web addresses, which a rewritten line has to keep."""
     return {x.rstrip(".,;)").lower() for x in re.findall(r"(?:[\w-]+\.)+[a-z]{2,}/\S+|(?:[\w-]+\.)+(?:com|app|dev|io|in|org|net|cc|ai|me)\b", text)}
+
+
+def losses(old: str, new: str, resume: Resume) -> list[str]:
+    """A rewrite that drops a result or a tool makes the resume weaker."""
+    return [f"Leaves out {x}, which has to stay" for x in (*sorted(_numbers(old) - _numbers(new)), *(s for s in resume.skills if has_skill(old, s) and not has_skill(new, s)))]
+
+
+def repeats(line: str, rest: str) -> bool:
+    """The line says again what the rest of the letter already says."""
+    said, new = {_root(w) for w, *_ in words(rest)}, {_root(w) for w, *_ in words(line)} - PLAIN - LETTER
+    return len(new) > 3 and len(new - said) <= 0.2 * len(new)
 
 
 def clean_plan(plan: TailorPlan, resume: Resume) -> TailorPlan:

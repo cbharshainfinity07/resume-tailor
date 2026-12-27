@@ -7,6 +7,7 @@ import { createRoot } from "react-dom/client";
 import { AccountPanel } from "./AccountPanel";
 import { Home } from "./Home";
 import { KeyPanel } from "./KeyPanel";
+import { Privacy } from "./Privacy";
 import { StoreProvider } from "./store";
 import { Studio } from "./Studio";
 
@@ -23,9 +24,9 @@ function App() {
     addEventListener("popstate", change);
     return () => removeEventListener("popstate", change);
   }, []);
-  const studio = path.startsWith("/studio");
-  useEffect(() => { document.title = studio ? "Studio | Resume Tailor" : "Resume Tailor"; }, [studio]);
-  return studio ? <Studio /> : <Home />;
+  const studio = path.startsWith("/studio"), privacy = path === "/privacy";
+  useEffect(() => { document.title = studio ? "Studio | Resume Tailor" : privacy ? "Your data | Resume Tailor" : "Resume Tailor"; }, [studio, privacy]);
+  return studio ? <Studio /> : privacy ? <Privacy /> : <Home />;
 }
 
 createRoot(document.getElementById("root")!).render(

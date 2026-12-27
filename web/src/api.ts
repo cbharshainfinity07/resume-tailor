@@ -32,6 +32,9 @@ export type Match = {
 /** What the AI said about a long requirement, and the resume's words that prove it. */
 export type Answer = { verdict: "yes" | "part" | "no"; quote?: string };
 export type Answers = Record<string, Answer>;
+/** What hiring software finds in the finished file. */
+export type Reading = { ok: boolean; text: string }[];
+export type Doubt = { sentence: string; problems: string[] };
 export type Review = {
   summary: string[];
   edits: { id: string; where: string; before: string; after: string; reason: string; problems: string[] }[];
@@ -106,7 +109,7 @@ export async function post<T>(path: string, body: unknown, settings?: Settings, 
 export const get = async <T,>(path: string): Promise<T> => (await send(path, {})).json();
 
 export const sample = async () =>
-  (await send("sample", {})).json() as Promise<{ resume: Resume; job: Job; research: Research; plan: Plan }>;
+  (await send("sample", {})).json() as Promise<{ resume: Resume; job: Job; research: Research; plan: Plan; letter: string }>;
 
 /** Saves a file and returns notes about anything that couldn't be changed in it. */
 export async function download(path: string, body: unknown): Promise<string[]> {

@@ -29,6 +29,9 @@ FAMILIES = [
     (r"georgia", ("georgia.ttf", "georgiab.ttf", "georgiai.ttf", "georgiaz.ttf"), "serif"),
     (r"verdana", ("verdana.ttf", "verdanab.ttf", "verdanai.ttf", "verdanaz.ttf"), "sans"),
     (r"segoe", ("segoeui.ttf", "segoeuib.ttf", "segoeuii.ttf", "segoeuiz.ttf"), "sans"),
+    # By name, because files often mark a sans font as a serif one.
+    (r"sans(?!.*serif)|sansserif|helvet|arial|roboto|inter(?!state)|lato|montserrat|poppins|nunito|raleway|ubuntu|karla|rubik|dm ?sans|geist|futura|avenir|gill|tahoma|trebuchet|aptos|proxima|cmss|gotham",
+     ("arial.ttf", "arialbd.ttf", "ariali.ttf", "arialbi.ttf"), "sans"),
     (r"times|cmr|cmb|cmti|lmroman|nimbusrom|garamond|serif|charter|palatino|book", ("times.ttf", "timesbd.ttf", "timesi.ttf", "timesbi.ttf"), "serif"),
     (r"", ("arial.ttf", "arialbd.ttf", "ariali.ttf", "arialbi.ttf"), "sans"),
 ]
@@ -158,7 +161,12 @@ class _Fonts:
         self.doc, self.found, self.made = doc, {}, {}
         self.swapped = self.different = False
         for xref, *_, base, _name, _enc in (f[:6] for f in page.get_fonts(full=True)):
-            self.found.setdefault(base.split("+")[-1], xref)
+            self.found.setdefault(self.plain(base), xref)
+
+    @staticmethod
+    def plain(name: str) -> str:
+        """One file can write a font as "Nimbus Sans Regular" in one place and "NimbusSans-Regular" in another."""
+        return re.sub(r"[\s_-]", "", name.split("+")[-1]).lower()
 
     def own(self, span, sample):
         """The PDF's own font, if its letters can be looked up and measure the same as on the page."""
@@ -166,7 +174,7 @@ class _Fonts:
         if name not in self.made:
             font = None
             try:
-                data = self.doc.extract_font(self.found[name])[3]
+                data = self.doc.extract_font(self.found[self.plain(name)])[3]
                 kind = "sans" if name.startswith("Helvetica") else "serif" if name.startswith("Times-") else ""
                 if data:
                     font = pymupdf.Font(fontbuffer=data)
@@ -191,7 +199,7 @@ class _Fonts:
             if re.search(pattern, name) and (pattern or not flags & 4):
                 break
         else:
-            _, files, kind = FAMILIES[5]
+            _, files, kind = FAMILIES[-2]
         if (files[look], kind) not in self.made:
             path = _font_file(files, look)
             self.made[files[look], kind] = pymupdf.Font(fontfile=str(path)) if path else pymupdf.Font(BUILT_IN[kind][look])

@@ -6,7 +6,7 @@
   <a href="#how-it-works">How it works</a>
 </h3>
 
-Give it your resume and a photo of a job opening. It scores the match, researches what the company builds, finds which of your projects they would care about, and returns **your own PDF** with the wording and order changed for that job. You approve every change.
+Give it your resume and a photo of a job opening. It scores the match, researches what the company builds, finds which of your projects they would care about, and returns **your own PDF** with the wording and order changed for that job. You approve every change. Then it checks that hiring software can read the file, and writes a cover letter from what's on your resume.
 
 <img src="docs/demo.gif" alt="A job photo is read, the match is scored, the company is researched and the resume is tailored" width="100%">
 
@@ -26,6 +26,7 @@ Language models like to improve your resume by inventing things. Every rewritten
 
 - The AI can only edit existing lines, and it can't add new ones. New projects come only from links you choose.
 - `tailor/checks.py` looks for new numbers, tools, names, results nobody stated (such as "low latency"), words borrowed from the job post and inflated words such as "led". Lines it doubts start switched off.
+- Lines it doubts go back to the AI once, to be rewritten using only your resume. An edit that drops a number or a tool you listed is repaired or thrown away.
 - Research links are kept only if the app really opened or found that page.
 
 These checks don't catch everything. Read the final file before you send it.
@@ -48,6 +49,11 @@ The app reads the company's public pages, connects what they build to work you h
   <img src="docs/research-light.png" alt="A project linked to one of the company's products, with a talking point" width="100%">
 </picture>
 
+## You leave ready to apply
+
+- **Can hiring software read it?** The app opens the finished file the way that software does. It checks your contact details, that lines come out whole and in order, your skills, your headings, odd symbols and the number of pages.
+- **A cover letter that's true.** It's written from your resume, the posting and the research, in the posting's language. Each sentence is compared with your resume, and anything it doesn't back up is listed for you to fix. Edit it on the page, then copy it or download a Word file.
+
 ## How it works
 
 <picture>
@@ -66,6 +72,7 @@ The app reads the company's public pages, connects what they build to work you h
 | `tailor/ai.py`, `tailor/providers.py` | Prompts, checked answers, retries and rate limits for every provider |
 | `tailor/layout.py`, `tailor/pdf_layout.py` | Put the changes into your own Word or PDF file |
 | `tailor/projects.py` | Finds and reads your projects on GitHub or a website |
+| `tailor/checks.py`, `tailor/readable.py` | Look for untrue claims, and check that software can read the finished file |
 | `tailor/files.py` | Reads and writes Word files, and removes hidden data from photos |
 | `tailor/accounts.py`, `tailor/account_api.py`, `tailor/database.py` | Accounts, passwords and saved work, in SQLite or Postgres |
 | `tailor/settings.py` | What changes when the app is online |
@@ -91,7 +98,9 @@ Open http://localhost:8600 and choose **See a sample** to try it without a key.
 <summary><b>AI keys and models</b></summary>
 <br>
 
-Choose **Add AI key** and paste a key. One [OpenRouter](https://openrouter.ai/keys) key can use a different model for each job:
+Choose **Add AI key** and paste a key. The guide on that screen shows how to get a free [Groq](https://console.groq.com/keys) key, and that one key does everything, photos included. Free keys have a daily limit. When it runs out, the app says when to try again.
+
+One [OpenRouter](https://openrouter.ai/keys) key can use a different model for each job:
 
 | Job | Starting choice |
 | --- | --- |
@@ -105,7 +114,7 @@ You can also use two keys: for example Groq for writing and research, and OpenRo
 
 Models ending in `:free` cost nothing but are often busy, and may keep or train on what you send.
 
-The key is kept in your browser tab, or on your computer if you tick **Remember in this browser**. The server passes it to the provider you chose and doesn't store it.
+The key is kept in your browser. Untick **Remember in this browser** on a shared computer, and it goes when you close the tab. The server passes it to the provider you chose and doesn't store it.
 
 </details>
 
@@ -160,7 +169,7 @@ A plain Word version is also there if you want one.
 <summary><b>Who can apply, and comparing jobs</b></summary>
 <br>
 
-Some openings only accept certain colleges, degrees or years. The **Match** step compares those conditions with your resume and warns you before you spend time tailoring. Only your education, achievements and job dates are sent for this, not your name or contact details.
+Some openings only accept certain colleges, degrees or years. The **Match** step compares those conditions with your resume and warns you before you spend time tailoring. Your summary, education, achievements and jobs are sent to your AI for this, not your name or contact details.
 
 The last step ranks every job you've checked, in any tab, with the resume in the current tab. It shows your best match, which jobs may not accept you, and the skills that are missing most often. Without an account, the jobs are remembered in your browser until you remove them or press **Erase everything**.
 
@@ -194,6 +203,7 @@ Open a saved job from **Results** to carry on where you left off. Anything alrea
 - AI keys are never saved in an account.
 - The app can't send email, so it doesn't check that an address is real. To set a new password for someone, run `python server.py reset-password name@example.com`. First make sure the person asking really owns the account.
 - Each account can hold 200 jobs and 25 MB of resume files.
+- **Your data**, at the bottom of the site, says in plain words what is kept and who sees it.
 - **Delete account** removes the account and everything in it.
 - To keep the database somewhere else, set `RESUME_TAILOR_DATA` to a folder.
 
@@ -219,7 +229,7 @@ Good to know:
 - Each visitor uses their own AI key. There's no shared one.
 - On the public site, **Another service** is switched off, so nobody can point the server at private addresses.
 - To reset a password, run `reset-password` on your computer with `DATABASE_URL` set to the Neon connection string.
-- For your own domain, add it in Render and set `SITE_HOST` to it.
+- For your own domain, add it in Render and set `SITE_HOST` to it. Change the two addresses in `web/index.html` too, so shared links show the right picture.
 
 </details>
 

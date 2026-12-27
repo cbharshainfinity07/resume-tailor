@@ -106,10 +106,6 @@ main:focus { outline: none; }
 .mini-paper { align-self: stretch; position: relative; min-height: 420px; }
 .mini-paper .paper { position: absolute; inset: 0 0 auto; rotate: 2.2deg; }
 
-.keys dl { margin: clamp(28px, 4vw, 52px) 0; border-top: 2px solid var(--ink); }
-.keys dl div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: baseline; gap: 4px 24px; padding: 18px 0; border-bottom: 1.5px solid var(--line); }
-.keys dt { color: var(--soft); font-size: 1.1rem; }
-.keys dd { font-size: clamp(1.7rem, 4.3vw, 3.7rem); letter-spacing: -.045em; font-weight: 600; line-height: 1.1; }
 .keys .btn { margin-top: 28px; }
 .home footer { position: relative; background: var(--mark); color: var(--on-mark); min-height: 78vh; display: grid; align-items: end; padding: var(--gut); overflow: clip; --solid: #11130f; --on-solid: #fff; }
 .home footer div { position: relative; }
@@ -245,7 +241,6 @@ textarea { resize: vertical; }
 }
 @media (max-width: 799px) {
   .nav-links { display: none; }
-  .keys dl div { grid-template-columns: minmax(0, 1fr); }
   .hero .sheets { inset: 64px 0 auto; height: calc(100% - 430px); }
   .home footer .sheets { inset: 0 0 auto; height: calc(100% - 260px); }
   .hero nav { grid-template-columns: 1fr auto; }
@@ -320,3 +315,13 @@ textarea { resize: vertical; }
 .fit li span { white-space: nowrap; }
 .fit li svg { flex: none; margin-top: 5px; }
 .learn { display: grid; gap: 6px; }
+
+.letter { width: 100%; display: grid; gap: 14px; justify-items: start; margin-top: 28px; padding-top: 28px; border-top: 1.5px solid var(--line); }
+.letter textarea { line-height: 1.55; field-sizing: content; min-height: 320px; }
+.doubt { display: grid; gap: 4px; margin-bottom: 12px; }
+.fit .link, .link.inline { padding: 0; }
+.guide { border: 1.5px solid var(--line); border-radius: 14px; padding: 14px 18px; }
+.guide ol { list-style: decimal; margin: 10px 0; padding-left: 1.3em; display: grid; gap: 8px; }
+.words section { gap: 10px; }
+.words p, .words li { line-height: 1.6; max-width: 65ch; }
+.start { display: grid; gap: 10px; justify-items: start; width: 100%; padding: 18px 20px; }

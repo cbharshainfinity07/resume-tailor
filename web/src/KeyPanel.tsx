@@ -8,7 +8,7 @@ import { SecretBox } from "./ui";
 /** Good starting choices when the service offers them. The person can change any of them. */
 const pick = (all: string[], likes: RegExp[]) => likes.map((l) => all.find((m) => l.test(m))).find(Boolean) ?? all[0] ?? "";
 const WRITERS = [/gpt-oss-120b$/];
-const READERS = [/gemini-[\d.]+-flash-lite$/, /gemini-[\d.]+-flash$/];
+const READERS = [/qwen3\.\d+-27b$/, /gemini-[\d.]+-flash-lite$/, /gemini-[\d.]+-flash$/];
 const nameOf = (id: string) => PROVIDERS.find((p) => p.id === id)?.name ?? id;
 
 type Checked = { models: string[]; readers: string[] | null; busy?: boolean; problem?: string };
@@ -76,14 +76,16 @@ export function KeyPanel() {
   };
   const changePhoto = (f: Partial<Settings>) => { setPhoto(UNCHECKED); change({ ...f, photoModel: "" }); };
 
-  const checkMain = async () => {
+  const checkMain = async (then?: (s: Settings) => void) => {
     setMain({ ...UNCHECKED, busy: true });
     const r = await check(form);
     setMain(r);
     if (!r.models.length) return;
     const model = form.model && r.models.includes(form.model) ? form.model : pick(r.models, WRITERS);
     const readers = r.readers && !r.readers.includes(model) ? r.readers : null;
-    change({ model, ...(!second && !form.photoModel && readers ? { photoModel: pick(readers, READERS) } : {}) });
+    const chosen = { model, ...(!second && !form.photoModel && readers ? { photoModel: pick(readers, READERS) } : {}) };
+    change(chosen);
+    if (!second) then?.({ ...form, ...chosen });
   };
   const checkPhoto = async () => {
     setPhoto({ ...UNCHECKED, busy: true });
@@ -95,8 +97,8 @@ export function KeyPanel() {
   const custom = form.provider === "custom";
   const usable = !!form.provider && (custom ? !!form.baseUrl.trim() : !!form.key.trim());
   const complete = usable && !!form.model && (!second || (!!form.photoKey.trim() && !!form.photoModel));
-  const save = () => {
-    saveSettings(second ? form : { ...form, photoKey: "" });
+  const save = (s: Settings = form) => {
+    saveSettings(second ? s : { ...s, photoKey: "" });
     setError("");
     setKeyOpen(false);
   };
@@ -109,7 +111,16 @@ export function KeyPanel() {
           <Dialog.Close className="icon-btn" aria-label="Close"><X weight="bold" /></Dialog.Close>
           <Dialog.Title>Your AI keys</Dialog.Title>
           <p id="key-help" className="muted">Use one key for everything, or a second one for photos. Keys stay in this browser. The app passes each one to its own provider and never stores it.</p>
-          <form onSubmit={(e) => { e.preventDefault(); if (complete) save(); else if (usable) checkMain(); }}>
+          {!settings.key && <details className="guide" open>
+            <summary>No key yet? Get a free one</summary>
+            <ol>
+              <li>Open <a href="https://console.groq.com/keys" target="_blank" rel="noreferrer">Groq’s key page</a> and make a free account.</li>
+              <li>Choose <b>Create API Key</b>, give it any name and copy it.</li>
+              <li>Paste it below and press <b>Check and save</b>.</li>
+            </ol>
+            <p className="small muted">A key lets the app use an AI model under your name. Groq’s free plan has a limit for each minute and each day, so a busy moment may ask you to wait. Treat the key like a password.</p>
+          </details>}
+          <form onSubmit={(e) => { e.preventDefault(); if (complete) save(); else if (usable && !main.models.length) checkMain(save); }}>
             <SecretBox what="key" id="key" label="API key" value={form.key} onChange={(key) => changeMain({ key, provider: guessProvider(key) || form.provider })} />
             <ProviderBox id="provider" custom={!site.public} value={form.provider} onChange={(provider) => changeMain({ provider })} />
             {custom && <>
@@ -117,7 +128,7 @@ export function KeyPanel() {
               <input id="base" inputMode="url" value={form.baseUrl} onChange={(e) => changeMain({ baseUrl: e.target.value })} aria-describedby="base-help" />
               <p id="base-help" className="small muted">Any service that follows OpenAI’s format, for example http://localhost:11434/v1 for Ollama.</p>
             </>}
-            <button type="button" className="btn line" disabled={!usable || main.busy} onClick={checkMain}>{main.busy ? "Checking..." : "Check key and list models"}</button>
+            <button type="button" className="btn line" disabled={!usable || main.busy} onClick={() => checkMain()}>{main.busy ? "Checking..." : "Check key and list models"}</button>
             <Outcome of={main} />
             {(form.model || main.models.length > 0 || main.problem?.startsWith("The key works")) && <>
               <ModelBox id="model" label="Model for writing your resume" value={form.model} from={main.models} onChange={(model) => change({ model })}
@@ -142,10 +153,10 @@ export function KeyPanel() {
               <input id="search" type="password" autoComplete="off" value={form.searchKey} onChange={(e) => change({ searchKey: e.target.value })} />
               <p className="small muted">Without it, the app reads the company’s website, its public GitHub and news stories. Claude keys can search the web by themselves.</p>
             </details>
-            <label className="tick"><input type="checkbox" checked={form.remember} onChange={(e) => change({ remember: e.target.checked })} /> Remember in this browser</label>
+            <label className="tick"><input type="checkbox" checked={form.remember} onChange={(e) => change({ remember: e.target.checked })} /> Remember in this browser. Untick this on a shared computer.</label>
             {[form.model, form.researchModel, form.photoModel].some((m) => m.endsWith(":free")) &&
               <p className="small" role="note">Free models may keep or train on what you send, and your resume has your contact details. A paid model is safer for that.</p>}
-            <button className="btn solid wide" disabled={!complete}>Save</button>
+            <button className="btn solid wide" disabled={main.busy || !(complete || (usable && !second && !main.models.length))}>{main.busy ? "Checking..." : complete ? "Save" : "Check and save"}</button>
           </form>
         </Dialog.Content>
       </Dialog.Portal>

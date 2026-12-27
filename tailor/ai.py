@@ -3,13 +3,13 @@ import json
 import re
 from datetime import date
 
-from .checks import bullets_by_id, clean_plan, clean_research, copy_exactly, missed_lines
+from .checks import letter_problems, losses, problems, repeats, bullets_by_id, clean_plan, clean_research, copy_exactly, missed_lines
 from .files import prepare_photo, read_docx
 from .matching import quoted, resume_text, split_list, to_read
 from .pdf_layout import read_text
 from .providers import AIError, Provider, TooLong
 from .projects import collect, keep_true
-from .schemas import Answer, Answers, Fit, Job, Project, Projects, Proofs, Research, Resume, TailorPlan
+from .schemas import Answer, Answers, Fit, Job, Letter, Mends, Project, Projects, Proofs, Research, Resume, TailorPlan
 from .sources import gather
 
 MAX_RESUMES = 5
@@ -45,6 +45,27 @@ def _one_audience(conditions: list[str]) -> list[str]:
     if len(groups) < 2:
         return conditions
     return ["Any one of these groups may apply: " + " OR ".join(g.rstrip(".") for g in groups), *(c for c in conditions if c not in groups)]
+
+
+MONTHS = ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
+
+
+def _length(dates: str, today: date | None = None) -> str:
+    """How long a job lasted. "2024 - Present" is "2.0 to 3.0 years" in December 2026, as the months aren't given."""
+    today = today or date.today()
+    found = re.findall(rf"(?:\b({'|'.join(MONTHS)})[a-z]*\.?,?\s+|\b(\d\d?)[/.])?((?:19|20)\d\d)\b", dates.lower())
+    ends = [(12 * int(y) + (MONTHS.index(m) if m else int(n) - 1), 12 * int(y) + (MONTHS.index(m) if m else int(n) - 1)) if m or n
+            else (12 * int(y), 12 * int(y) + 11) for m, n, y in found]
+    if re.search(r"present|current|now|today|ongoing", dates.lower()):
+        ends.append((12 * today.year + today.month - 1,) * 2)
+    if len(ends) != 2:
+        return ""
+    (a, b), (c, d) = ends
+    least, most = max(0, c - b), min(d, 12 * today.year + today.month - 1) - a + 1
+    say = lambda n: f"{n / 12:.1f} years" if n >= 12 else f"{n} months"
+    if most < 1 or most - least < 3:
+        return say(most) if most > 0 else ""
+    return f"up to {say(most)}" if least < 2 else f"{say(least).removesuffix(' years') if least >= 12 else say(least)} to {say(most)}"
 
 
 def _year_of_study(dates: str, today: date | None = None) -> str:
@@ -127,7 +148,8 @@ class Tailor:
 
     def eligibility(self, resume: Resume, job: Job) -> Fit:
         """Whether the person meets the conditions that decide who may apply."""
-        about = resume.model_dump(include={"education", "extras"}) | {"jobs": [[e.role, e.dates] for e in resume.experience]}
+        about = resume.model_dump(include={"summary", "education", "extras"})
+        about["jobs"] = [{"role": e.role, "dates": e.dates, "length": _length(e.dates), "did": e.bullets} for e in resume.experience]
         about["year_of_study"] = [y for e in resume.education if (y := _year_of_study(e.dates))]
         fit = self.ai.structured(
             Fit,
@@ -139,6 +161,9 @@ class Tailor:
             "- Use year_of_study as given. In a four-year degree the penultimate year is the third. Someone in an earlier year does not "
             "meet a condition for penultimate or final-year students.\n"
             "- When a posting welcomes several groups, belonging to one of them is enough. Combine them into one condition.\n"
+            "- Judge experience by what the candidate did in each job, whatever its title: someone who sends newsletters has email marketing experience. "
+            "length says how long a job lasted, and jobs add up. Use not_met for experience only when the total is clearly too short. "
+            "When the work is related or the time is close, use check.\n"
             "- Experience and grades are minimums, so having more than asked is met. 'Freshers welcome' and '0 years' are always met.\n"
             "- A degree in progress is not a completed one. If the posting asks for a degree and doesn't say students may apply, use check.\n"
             "- why is one short sentence that speaks to the candidate as \"you\".\n\n" + DATA_RULE,
@@ -279,18 +304,83 @@ class Tailor:
             "state. If the job wants something the resume lacks, leave it out.\n"
             "- Use the job's terms only where they mean the same thing as the original. Never add a clause just to mention "
             "one, such as \"powered by LLMs\" or \"using tool calling\".\n"
-            "- Edit a bullet only when the change helps for this job. Refer to it by bullet_id, and give a short "
+            "- The app compares each edit with its original and switches off any that adds a claim. So build it from the original's own words, in a better order. "
+            "Don't add verbs such as managed, planned or led, words such as skilled, proven or successful, or a reason for a result: "
+            "\"Raised sales by 8%\" must not become \"Raised sales by 8% through better pricing\".\n"
+            "- Reword the bullets that matter most for this job, usually two to five of them: move what the job asks for to the front, and use the job's word for "
+            "something the bullet already says. A bullet that starts with a verb keeps starting with one in the same tense, and keeps its tools, numbers and names. Leave the others alone. Refer to it by bullet_id, and give a short "
             "reason in plain words.\n"
             "- Keep each edited bullet and the summary about as long as the original, never more than a few words longer, "
             "so the layout stays the same.\n"
             "- skills_order lists the resume's existing skills, most relevant first.\n"
             "- project_order lists every project by exact name, most relevant to the job and company first.\n"
-            "- summary is two or three plain sentences based only on the resume. Don't claim any link to the company. Never write I, my or me.\n\n" + DATA_RULE,
+            "- summary is two or three plain sentences based only on the resume. Don't claim any link to the company. Never write I, my or me.\n"
+            "- Write in the language the resume is written in, even when the job is in another one.\n\n" + DATA_RULE,
             [("text", f"<resume>\n{json.dumps(career, indent=1)}\n</resume>\n<bullets>\n{json.dumps(bullets, indent=1)}\n"
             f"</bullets>\n<job>\n{job.model_dump_json(indent=1)}\n</job>\n<research>\n{found}\n</research>")],
             effort="high",
         )
-        return clean_plan(plan, resume)
+        return self._mend_plan(clean_plan(plan, resume), resume, job, career)
+
+    def _mend(self, facts: str, doubted: list[dict]) -> dict[str, str]:
+        """One more try at lines the checks doubted. If the AI can't be reached, they simply stay doubted."""
+        try:
+            reply = self.ai.structured(
+                Mends,
+                "These lines were written from a resume, and a checker found claims in them that the resume doesn't back up. Rewrite each line so every problem listed is gone.\n"
+                "- Use only what the resume says, in its own words where you can. Remove the claim. Don't swap it for another one.\n"
+                "- Keep what is true and useful for the job, the same voice and about the same length.\n"
+                "- When nothing true is left, give an empty text.\n\n" + DATA_RULE,
+                [("text", f"<resume>\n{facts}\n</resume>\n<lines>\n{json.dumps(doubted, indent=1, ensure_ascii=False)}\n</lines>")], effort="low")
+        except AIError:
+            return {}
+        return {m.id: m.text.strip() for m in reply.lines}
+
+    def _mend_plan(self, plan: TailorPlan, resume: Resume, job: Job, career: dict) -> TailorPlan:
+        lines, whole = bullets_by_id(resume), resume_text(resume)
+        doubts = lambda i, text: problems(text, whole, resume, job) if i == "summary" else [
+            *problems(text, lines[i]["context"], resume, job, lines[i]["text"]), *losses(lines[i]["text"], text, resume)]
+        now = {"summary": plan.summary, **{e.bullet_id: e.new_text for e in plan.edits}}
+        bad = [{"id": i, "original": resume.summary if i == "summary" else lines[i]["text"], "line": t, "problems": p} for i, t in now.items() if (p := doubts(i, t))]
+        if not bad:
+            return plan
+        better = {i: t for i, t in self._mend(json.dumps(career, indent=1), bad).items() if i in now and t and not doubts(i, t)}
+        fixed = plan.model_copy(update={"summary": better.get("summary", plan.summary),
+                                        "edits": [e.model_copy(update={"new_text": better.get(e.bullet_id, e.new_text)}) for e in plan.edits]})
+        fixed.edits = [e for e in fixed.edits if not losses(lines[e.bullet_id]["text"], e.new_text, resume)]
+        return clean_plan(fixed, resume)
+
+    def write_letter(self, resume: Resume, job: Job, research: Research | None) -> str:
+        """A short cover letter made only from the resume, the opening and what was found about the company."""
+        career = resume.model_dump(exclude={"name", "email", "phone", "links"})
+        found = research.model_dump_json(indent=1, include={"company_summary", "company_work", "project_matches"}) if research else "none"
+        letter = self.ai.structured(
+            Letter,
+            "Write the body of a cover letter for this job, in the candidate's own voice (\"I\"). Three short paragraphs, 130 to 190 words in all.\n"
+            "- First: name the role, and tell the one piece of work that fits it best, with the detail that proves it. Don't open with \"I am writing to\", \"I apply for\" or \"I am excited\".\n"
+            "- Second: one more piece of work, or two at most, and which need in the posting it meets. Choose the closest ones. Never list everything on the resume.\n"
+            "- Third: what the candidate would like to work on there, using one real thing from the research. Without research, use a task from the posting. End with one polite sentence offering to talk.\n"
+            "- Every fact about the candidate must be in the resume. Never add a skill, tool, number, result, duty, feeling or story. "
+            "Don't say they led, managed or are expert in something unless the resume does. If the job asks for something the resume lacks, don't mention it.\n"
+            "- Don't call the experience a match for something bigger or different than it was. 12,000 readers is not the scale of 80,000.\n"
+            "- About the company, say only what the research or the posting says. Never name a person.\n"
+            "- Write the way a real person talks to someone they respect: plain words, and sentences that lead into each other with words such as because, so, while and since. Mix short sentences with longer ones, and start no more than two in a row with \"I\". "
+            "Don't explain what it demonstrates or shows. No bullet points, no flattery, no salary or office location, and none of: passionate, thrilled, excited, perfect fit, "
+            "aligns with, leverage, actionable, insights, engaging, dynamic, cutting-edge, track record, demonstrating, next step, contribute, I believe.\n"
+            "- Write in the language of the job posting. Leave out the greeting, the sign-off, the name and contact details.\n\n" + DATA_RULE,
+            [("text", f"<resume>\n{json.dumps(career, indent=1)}\n</resume>\n<job>\n{job.model_dump_json(indent=1)}\n</job>\n<research>\n{found}\n</research>")])
+        body = re.sub(r"(\d)\s+%", r"\1%", "\n\n".join(p.strip() for p in letter.paragraphs if p.strip()))
+        if not body:
+            raise AIError("The AI sent back an empty letter. Please try again.")
+        doubted = letter_problems(body, resume, job, research)
+        if doubted:
+            asked = [{"id": str(i), "line": d["sentence"], "problems": d["problems"]} for i, d in enumerate(doubted)]
+            for i, text in self._mend(json.dumps(career, indent=1), asked).items():
+                if i.isdigit() and int(i) < len(doubted) and not letter_problems(text, resume, job, research):
+                    old = doubted[int(i)]["sentence"]
+                    body = body.replace(old, "" if repeats(text, body.replace(old, " ", 1)) else text, 1)
+            body = "\n\n".join(x for p in body.split("\n\n") if (x := re.sub(r" {2,}", " ", p).strip()))
+        return body
 
 
 def _host(link: str) -> str:

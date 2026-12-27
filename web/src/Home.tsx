@@ -152,8 +152,8 @@ function Steps() {
         </div>
         <div className="card">
           <div>
-            <h3>Leave with two files</h3>
-            <p>A tailored resume in Word format, plus an interview brief with the company’s work, your talking points and the gaps to prepare for.</p>
+            <h3>Leave ready to apply</h3>
+            <p>Your tailored resume, a cover letter made only from what you’ve really done, and an interview brief with your talking points and the gaps to prepare for.</p>
           </div>
           <div className="mini-paper">{data && <Paper resume={data.resume} plan={data.plan} accepted={["P2.1"]} useSummary />}</div>
         </div>
@@ -190,12 +190,8 @@ export function Home() {
         <Connections />
         <Steps />
         <section className="band keys">
-          <h2>One key, a model for each job</h2>
-          <dl>
-            <div><dt>Reads the photo</dt><dd>Gemini 3.5 Flash Lite</dd></div>
-            <div><dt>Researches and writes</dt><dd>gpt-oss-120b</dd></div>
-          </dl>
-          <p className="lead">These are the starting choices with an OpenRouter key, and you can change them. Keys from {PROVIDERS.slice(1, 5).map((p) => p.name).join(", ")}{site.public ? "" : " and local tools like Ollama"} work too. Your files are saved only if you make an account.</p>
+          <h2>Free with your own AI key</h2>
+          <p className="lead">The app itself costs nothing. It needs a key from an AI service, and Groq gives free ones. The app shows you how to get one. Keys from {PROVIDERS.filter((p) => p.id !== "groq" && p.id !== "custom").map((p) => p.name).join(", ")}{site.public ? "" : " and local tools like Ollama"} work too. Your files are saved only if you make an account.</p>
           <button className="btn solid" onClick={() => setKeyOpen(true)}>{keyLabel}</button>
         </section>
       </main>
@@ -204,7 +200,7 @@ export function Home() {
         <div>
           <p className="big">Bring the job. Keep the truth.</p>
           <Go to="/studio" className="btn solid">Tailor my resume <ArrowRight weight="bold" aria-hidden /></Go>
-          {site.source && <p className="source"><a href={site.source}>Source code</a></p>}
+          <p className="source"><Go to="/privacy" className="">Your data</Go>{site.source && <> &nbsp; <a href={site.source}>Source code</a></>}</p>
         </div>
       </footer>
     </div>

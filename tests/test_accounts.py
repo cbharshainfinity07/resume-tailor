@@ -14,7 +14,7 @@ POSTGRES = bool(os.environ.get("TEST_DATABASE_URL"))  # a throwaway database: it
 PASSWORD = "a-made-up-passphrase"
 RESUME = {"resume": demo.RESUME.model_dump(), "read": demo.RESUME.model_dump(), "missed": ["A line"]}
 JOB = {"id": "acme|ml", "job": demo.JOB.model_dump(), "conditions": [{"condition": "Student", "status": "met", "why": "Yes"}], "basis": 5, "read": {"A long one": "yes"}, "readBasis": 6}
-WORK = {**RESUME, "links": ["https://a.example"], "research": demo.RESEARCH.model_dump(), "plan": demo.PLAN.model_dump(),
+WORK = {**RESUME, "letter": demo.LETTER, "links": ["https://a.example"], "research": demo.RESEARCH.model_dump(), "plan": demo.PLAN.model_dump(),
         "accepted": ["P2.1"], "useSummary": True, "show": None, "tips": None, "fit": {"for": "x", "conditions": []},
         "proof": {"for": 6, "answers": {"A long one": {"verdict": "yes", "quote": "Built it"}}}}
 FILE = {"file": "f1", "file_name": "cv.pdf", "file_data": base64.b64encode(b"my pdf").decode()}

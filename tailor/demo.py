@@ -64,3 +64,9 @@ PLAN = TailorPlan(
         BulletEdit(bullet_id="E1.1",
                    new_text="Led cleaning of sales data from 15 stores using Python, Pandas and Docker",
                    reason="Deliberately bad example: it shows how the app catches invented claims.")])
+
+LETTER = """Your Machine Learning Engineer role is about predicting equipment faults from sensor data. For my Machine Fault Detector project I trained a TensorFlow neural network on vibration sensor data to find faulty motors, and it reached 91% accuracy on the test set.
+
+Clean data mattered in my internship at Example Retail Co, where I cleaned sales data from 12 stores using Python and Pandas and made weekly reports for the operations team with SQL. I also built a movie recommender on 100,000 ratings using collaborative filtering.
+
+EngineWatch interests me because it works on a larger version of the problem I tried to solve with motors: spotting a part that is about to fail before it does. I would like to talk about how I could help with it."""

@@ -94,6 +94,7 @@ class SavedWork(SavedResume):
     accepted: list[str] | None = None
     useSummary: bool | None = None
     show: list[str] | None = None
+    letter: str | None = Field(None, max_length=12000)
     tips: dict | None = None
     fit: dict | None = None
     proof: dict | None = None

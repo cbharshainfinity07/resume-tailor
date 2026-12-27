@@ -66,7 +66,7 @@ export function ResultsStep() {
         if (await account.openJob(r.id)) return;
       } catch (e) { return setError((e as Error).message); }
     } else if ((work.research || work.plan) && sure !== r.id) return setSure(r.id);
-    set({ step: 2, job: r.job, isSample: false, resume: work.isSample ? null : work.resume, tips: null, fit: undefined, proof: undefined, links: [], research: null, plan: null, accepted: null, useSummary: null, show: null });
+    set({ step: 2, job: r.job, isSample: false, resume: work.isSample ? null : work.resume, tips: null, letter: null, fit: undefined, proof: undefined, links: [], research: null, plan: null, accepted: null, useSummary: null, show: null });
   };
   const remove = async (r: Row) => {
     if (user && r.stage && sure !== `-${r.id}`) return setSure(`-${r.id}`);

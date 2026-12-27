@@ -12,19 +12,20 @@ from urllib.parse import quote
 from fastapi import Depends, FastAPI, File, Form, Header, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from tailor import account_api, demo, settings
 from tailor.accounts import AccountError, Limiter
 from tailor.ai import Tailor
-from tailor.checks import apply_plan, bullets_by_id, problems
-from tailor.files import write_brief, write_docx
+from tailor.checks import apply_plan, bullets_by_id, letter_problems, problems
+from tailor.files import write_brief, write_docx, write_letter
 from tailor.layout import keep_layout
 from tailor.matching import match, resume_text
 from tailor.providers import AIError, Provider
 from tailor.pdf_layout import pictures
 from tailor.projects import find, suggest
+from tailor.readable import check_file
 from tailor.schemas import Answer, Job, Research, Resume, TailorPlan
 
 HOSTS = settings.HOSTS or ["localhost", "127.0.0.1", "testserver"]
@@ -33,6 +34,7 @@ EASY = ("/api/account", "/api/match", "/api/try-check", "/api/review")  # quick,
 busy = Limiter(150, 300)
 DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 SITE = Path(__file__).parent / "web" / "dist"
+OPEN_FILES = ("favicon.svg", "share.png", "robots.txt")
 
 app = FastAPI(title="Resume Tailor", docs_url=None, redoc_url=None, openapi_url=None)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=HOSTS)
@@ -105,6 +107,8 @@ AI = Annotated[Provider, Depends(provider)]
 
 def read(file: UploadFile) -> bytes:
     data = file.file.read(MAX_FILE + 1)
+    if not data:
+        raise AIError("That file is empty. Download or save it again, then upload it.")
     if len(data) > MAX_FILE:
         raise AIError("That file is over 10 MB. Please use a smaller one.")
     return data
@@ -177,6 +181,10 @@ class FinalRequest(ReviewRequest):
             raise AIError("The app couldn't edit that file. Download the plain Word file instead.") from e
 
 
+class LetterRequest(TailorRequest):
+    text: str = Field("", max_length=12000)
+
+
 class LinkRequest(BaseModel):
     link: str
     github: dict[str, list | dict | str | None] = {}  # what GitHub told the person's browser
@@ -244,6 +252,21 @@ def tailor(ai: AI, r: TailorRequest):
     return Tailor(ai).tailor(r.resume, r.job, r.research)
 
 
+@app.post("/api/letter")
+def letter(ai: AI, r: LetterRequest):
+    return {"text": Tailor(ai).write_letter(r.resume, r.job, r.research)}
+
+
+@app.post("/api/review/letter")
+def review_letter(r: LetterRequest):
+    return {"doubts": letter_problems(r.text, r.resume, r.job, r.research)}
+
+
+@app.post("/api/download/letter")
+def download_letter(r: LetterRequest):
+    return send_file(write_letter(r.resume, r.job, r.text), "Cover_letter", r.resume.name, r.job.company or r.job.title)
+
+
 @app.post("/api/review")
 def review(r: ReviewRequest):
     """Each change next to its original line, with any reasons to distrust it."""
@@ -274,9 +297,9 @@ def download_resume(r: FinalRequest):
 
 @app.post("/api/preview")
 def preview(r: FinalRequest):
-    """Pictures of the finished pages. Only a PDF can be shown exactly as it will look."""
+    """Pictures of the finished pages, and what hiring software can read in them. Only a PDF can be shown exactly as it will look."""
     data, notes = r.in_own_file()
-    return {"pages": pictures(data) if r.file_name.lower().endswith(".pdf") else [], "notes": notes}
+    return {"pages": pictures(data) if r.file_name.lower().endswith(".pdf") else [], "notes": notes, "reading": check_file(r.file_name, data, r.final())}
 
 
 @app.post("/api/download/brief")
@@ -292,7 +315,7 @@ def about_site():
 
 @app.get("/api/sample")
 def sample():
-    return {"resume": demo.RESUME, "job": demo.JOB, "research": demo.RESEARCH, "plan": demo.PLAN}
+    return {"resume": demo.RESUME, "job": demo.JOB, "research": demo.RESEARCH, "plan": demo.PLAN, "letter": demo.LETTER}
 
 
 @app.post("/api/try-check")
@@ -312,7 +335,7 @@ if SITE.exists():
 
     @app.get("/{path:path}")
     def site(path: str):
-        file = SITE / "favicon.svg" if path == "favicon.svg" else SITE / "index.html"
+        file = SITE / (path if path in OPEN_FILES and (SITE / path).exists() else "index.html")
         return FileResponse(file, headers={"Cache-Control": "no-cache"})
 
 

@@ -348,3 +348,18 @@ def test_a_smaller_part_is_not_made_bigger():
     old = "Helped the team test a billing page."
     assert any("Helped" in p or "helped" in p for p in problems("Tested a billing page.", old, cv(old), wants(), old))
     assert problems("Supported the team in testing a billing page.", old, cv(old), wants(), old) == []
+
+
+def test_a_reason_for_a_result_is_a_claim():
+    line = "Raised the average open rate from 19% to 27% in ten months by testing subject lines"
+    alone = line.split(" by ")[0]
+    ask = lambda new, old: any("caused" in p for p in problems(new, line, R, J, old))
+    assert ask(line, alone) and ask("Raised the open rate from 19% to 27% through testing", alone)
+    assert not ask(line, line) and not ask("In ten months, raised the open rate from 19% to 27%", alone) and not ask("Raised it by 8% in ten months", alone)
+
+
+def test_an_edit_never_loses_a_tool_or_a_result():
+    from tailor.checks import losses
+    old, resume = "Report results for 12 stores each month using Python and Excel", R.model_copy(update={"skills": [*R.skills, "Excel"]})
+    assert not losses(old, "Use Excel and Python to report results for 12 stores each month", resume)
+    assert "Excel" in losses(old, "Report results for 12 stores using Python", resume)[0] and "12" in losses(old, "Report results using Python and Excel", resume)[0]

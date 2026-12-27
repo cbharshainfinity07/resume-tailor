@@ -284,3 +284,31 @@ def test_a_new_project_is_shortened_to_fit_or_says_what_to_switch_off():
     assert "Tend" in text and "Built it." in text and "Third point." not in text and "of its 3 points" in notes[0]
     out, notes = keep_layout("cv.pdf", pdf_file(foot=390), READ, final(projects=[new, *READ.projects]))
     assert "Tend" not in look(out)[0] and "Switch off Vaani" in notes[0]
+
+
+def test_a_sans_font_never_turns_into_a_serif_one():
+    """This file names its font in two ways and marks it as serif, as many programs do."""
+    import pymupdf
+    from tailor.pdf_layout import _Fonts
+    out = io.BytesIO()
+    story = pymupdf.Story("<h1>Asha Rao</h1><p>Student who builds AI apps.</p><h2>Skills</h2><p>C++, Python, SQL, React, Docker</p><h2>Experience</h2><p><b>Intern, Acme</b> 2026</p>"
+                          "<ul><li>Added a private Qdrant store for documents.</li><li>Wrote weekly reports.</li></ul>", user_css="body{font-family:sans-serif;font-size:10pt}")
+    writer = pymupdf.DocumentWriter(out)
+    page = writer.begin_page(pymupdf.paper_rect("a4"))
+    story.place(pymupdf.paper_rect("a4") + (40, 40, -40, -40))
+    story.draw(page)
+    writer.end_page()
+    writer.close()
+    read = READ.model_copy(update={"projects": [], "extras": []})
+    new = read.model_copy(deep=True)
+    new.experience[0].bullets[1] = "Wrote short weekly reports, quizzes & jokes."  # letters the file's own font may lack
+    data, _ = keep_layout("cv.pdf", out.getvalue(), read, new)
+    with pymupdf.open(stream=data, filetype="pdf") as doc:
+        used = {s["font"] for b in doc[0].get_text("dict")["blocks"] for l in b.get("lines", []) for s in l["spans"]}
+        assert "quizzes" in doc[0].get_text() and not any("times" in f.lower() or "serif" in f.lower() for f in used), used
+    with pymupdf.open(stream=out.getvalue(), filetype="pdf") as doc:
+        fonts = _Fonts(doc, doc[0])
+        for name in ("OpenSans-Regular", "Inter-Medium", "ABCDEF+Roboto", "MSSansSerif"):
+            assert "Arial" in fonts.similar({"font": name, "flags": 4}).name or "Liberation Sans" in fonts.similar({"font": name, "flags": 4}).name
+        for name in ("SourceSerifPro", "Garamond", "PTSans-Serif"):
+            assert "Times" in fonts.similar({"font": name, "flags": 0}).name or "Serif" in fonts.similar({"font": name, "flags": 0}).name

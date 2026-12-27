@@ -100,6 +100,21 @@ def write_brief(job: Job, research: Research, missing: list[str]) -> bytes:
     return _save(doc)
 
 
+def write_letter(resume: Resume, job: Job, text: str) -> bytes:
+    """The letter on one page, with the person's details at the top."""
+    doc = _new_document()
+    doc.styles["Normal"].font.size, doc.styles["Normal"].paragraph_format.space_after = Pt(11), Pt(9)
+    doc.add_paragraph(resume.name, style="Title")
+    if contact := " | ".join(x for x in [resume.email, resume.phone, *resume.links] if x):
+        doc.add_paragraph(contact)
+    if about := ", ".join(x for x in (job.title, job.company) if x):
+        doc.add_paragraph().add_run(about).bold = True
+    for part in text.split("\n"):
+        if part.strip():
+            doc.add_paragraph(part.strip())
+    return _save(doc)
+
+
 def write_docx(resume: Resume) -> bytes:
     """One column, real headings, no tables: easy for hiring software to read."""
     doc = _new_document()
