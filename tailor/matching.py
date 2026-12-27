@@ -221,11 +221,15 @@ def to_read(job: Job) -> list[str]:
 
 
 def quoted(text: str, quote: str) -> bool:
-    """The quote is really in the text. Spacing, punctuation and capitals may differ, and "..." may skip a part."""
+    """The quote is really in the text. Spacing, punctuation and capitals may differ, and "..." may skip a part.
+    A quoted list may skip items, when each one it names is a whole item of a list in the text."""
     plain = lambda s: re.findall(r"[^\W_][\w+#]*", s.lower())
     whole = f" {' '.join(plain(text))} "
     parts = [p for x in re.split(r"\.{3}|…", quote) if (p := plain(x))]
-    return any(w not in STOP for p in parts for w in p) and all(f" {' '.join(p)} " in whole for p in parts)
+    items = lambda s: [p for x in re.split(r"[,;\n]", s) if (p := plain(x))]
+    listed = items(quote)
+    return any(w not in STOP for p in parts for w in p) and (
+        all(f" {' '.join(p)} " in whole for p in parts) or len(listed) > 1 and all(p in items(text) for p in listed))
 
 
 def match(resume: Resume, job: Job, read: dict[str, Answer] | None = None) -> Match:

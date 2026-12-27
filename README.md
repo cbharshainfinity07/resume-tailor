@@ -128,6 +128,8 @@ Skill names are looked up in `tailor/skills.txt`. For sentences, a small logisti
 
 With an AI key, the long sentences go to your AI in one question per job, with your career details but not your name or contact details. The app checks each quote against your resume and throws away an answer whose quote isn't there. Its own answer above is used then, and whenever the AI can't be reached.
 
+On the same 100 sentences, `gpt-oss-120b` got 74 right and the app alone 69. Asked again about 35 of them, it changed 4 answers, which made it 71. So the gain is small and could be chance. It found more of the skills people do have (13 of 15, against 10), but it is poor at "close" and usually calls those missing.
+
 To add a skill, add a line to `tailor/skills.txt`. Then:
 
 ```

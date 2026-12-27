@@ -365,3 +365,6 @@ def test_quotes_must_be_real_words_of_the_resume():
     text = "Built a voice RAG system with Qdrant.\nTests run in C++"
     assert quoted(text, "built a Voice RAG-system") and quoted(text, "Built a voice ... with Qdrant") and quoted(text, "C++")
     assert not any(quoted(text, q) for q in ("", "...", "with a", "Built a fast voice RAG system", "Qdran", "C", "Kafka ... Qdrant"))
+    skills = "Python, Google Analytics, SEO, Google Ads\nLed a team of 4, and trained them"
+    assert quoted(skills, "Google Analytics, Google Ads")
+    assert not any(quoted(skills, q) for q in ("Google Analytics, Kafka", "Google, SEO", "Python, team of 4", "SEO Python"))
