@@ -364,7 +364,7 @@ class Tailor:
             "Don't say they led, managed or are expert in something unless the resume does. If the job asks for something the resume lacks, don't mention it.\n"
             "- Don't call the experience a match for something bigger or different than it was. 12,000 readers is not the scale of 80,000.\n"
             "- About the company, say only what the research or the posting says. Never name a person.\n"
-            "- Write the way a real person talks to someone they respect: plain words, and sentences that lead into each other with words such as because, so, while and since. Mix short sentences with longer ones, and start no more than two in a row with \"I\". "
+            "- Write the way a real person talks to someone they respect: plain words, and sentences that lead into each other. Give no reason for a result, and no purpose or effect of the work, unless the resume states it. Mix short sentences with longer ones, and start no more than two in a row with \"I\". "
             "Don't explain what it demonstrates or shows. No bullet points, no flattery, no salary or office location, and none of: passionate, thrilled, excited, perfect fit, "
             "aligns with, leverage, actionable, insights, engaging, dynamic, cutting-edge, track record, demonstrating, next step, contribute, I believe.\n"
             "- Write in the language of the job posting. Leave out the greeting, the sign-off, the name and contact details.\n\n" + DATA_RULE,

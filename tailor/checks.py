@@ -142,7 +142,7 @@ NOT_YET = re.compile(r"\b(?:haven[’']t|have not|not yet|never|don[’']t|do no
 
 # Words any letter needs, which claim nothing about the person.
 LETTER = set("""role position job post posting opening company team work application apply applying letter dear hiring manager regards sincerely thank thanks
-match matches align aligns fit fits suit suits relate related relevant similar close same first second last also most more well very much many few new next kind part thing way lot
+match matches align aligns extend extends fit fits suit suits relate related relevant similar close same first second last also most more well very much many few new next kind part thing way lot
 would like want hope happy glad welcome interested interests interest look looking forward chance talk discuss speak call meet hear learn more tell
 because since so that if whether then now today recently currently always often each time year month week day day-to-day mattered matter matters mean means meant
 problem problems solve solving larger bigger smaller version tried try trying spot spotting help helping useful need needs ask asks asked calls mention mentions
@@ -152,7 +152,7 @@ student graduate degree course job project result idea question answer reason ex
 WISH = re.compile(r"\b(?:would|could|[’']d|want|hope|like to|happy to|glad to|welcome|look(?:ing)? forward|interest(?:s|ed)?|keen)\b", re.I)
 
 
-MY_PAST = re.compile(r"\b(?:my\s+(?:\w+\s+)?(?:experience|work|background|skills?|training|time)|I\s+(?:have|had|already)|I[’']ve)\b(?!\s+not|n[’']t).*", re.I | re.S)
+MY_PAST = re.compile(r"\b(?:bring(?:ing)?|my\s+(?:\w+\s+)?(?:experience|work|background|skills?|training|time)|I\s+(?:have|had|already)|I[’']ve)\b(?!\s+not|n[’']t).*", re.I | re.S)
 
 
 def letter_problems(text: str, resume: Resume, job: Job, research: Research | None = None) -> list[dict]:
@@ -166,8 +166,12 @@ def letter_problems(text: str, resume: Resume, job: Job, research: Research | No
     out = []
     for sentence in re.split(r"(?<=[.!?])\s+|\n+", text):
         about_me = re.search(r"\b(?:I|I[’'](?:ve|m|d)|me|my|mine|myself)\b", sentence, re.I) is not None
-        there, skills = (mine, have) if about_me else (around, known)
-        theirs = not about_me or re.search(r"\b(?:you|your|their)\b", sentence, re.I) or bool(name) and name in sentence.lower()
+        # A hope isn't a claim, so it may use the job's words. What someone did has to be on the resume.
+        claim = sentence
+        if about_me and (WISH.search(sentence) or NOT_YET.search(sentence)):
+            claim = m[0] if (m := MY_PAST.search(sentence)) else ""  # "I'd like to help, because my experience with..."
+        there, skills = (mine, have) if about_me and claim else (around, known)
+        theirs = not about_me or not claim or re.search(r"\b(?:you|your|their|posting|advert)\b", sentence, re.I) or bool(name) and name in sentence.lower()
         found = [f"Says {n}, which isn’t in your resume" + (" or the job details" if theirs else "")
                  for n in sorted(_numbers(sentence) - _numbers(around if theirs else mine))]
         if not (about_me and NOT_YET.search(sentence)):
@@ -176,10 +180,6 @@ def letter_problems(text: str, resume: Resume, job: Job, research: Research | No
                     found.append(f"Mentions {written}, which isn’t in your resume" + ("" if about_me else " or the job details"))
         if about_me:
             found += [f"Says “{w}”, which your resume doesn’t" for w in (*INFLATED, *QUALITY) if has_skill(sentence, w) and not has_skill(mine, w)]
-            # A hope isn't a claim. What someone did has to be on the resume.
-            claim = sentence
-            if WISH.search(sentence) or NOT_YET.search(sentence):
-                claim = m[0] if (m := MY_PAST.search(sentence)) else ""  # "I'd like to help, because my experience with..."
             backing = " ".join([mine, resume.name, job.title, job.company, *(w.name for w in (research.company_work if research else []))])
             said = " ".join(found).lower()
             new = [w for w in _unbacked(re.sub(r"\b\w+n[’']t\b|[’'](?:ve|m|d|ll|re|s)\b", " not ", claim), f"{backing} {' '.join(LETTER)}", PLAIN | ABOUT)[1] if w.lower() not in said]

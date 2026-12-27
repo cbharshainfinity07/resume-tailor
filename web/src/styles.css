@@ -234,7 +234,7 @@ textarea { resize: vertical; }
 
 @media (max-width: 1080px) {
   .studio > header { grid-template-columns: 1fr auto; padding-block: 8px; }
-  .studio nav { grid-column: 1 / -1; grid-row: 2; overflow-x: auto; }
+  .studio nav { grid-column: 1 / -1; grid-row: 2; overflow-x: auto; scrollbar-width: none; }
   .studio nav li { flex: 1; }
   .studio nav button { width: 100%; }
   .split > aside { top: 146px; max-height: calc(100dvh - 170px); }

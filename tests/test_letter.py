@@ -29,6 +29,8 @@ def doubts(text, research=RESEARCH):
     "I haven't used Docker yet, but I want to learn it.",
     "I would like to help build EngineWatch.",
     "I would like to work on your 500 engines.",
+    "I would love to look after 500 engines with Docker.",
+    "Work on the 500 engines in the posting is a challenge I look forward to.",
     "Because those tasks are core to the role, I'm keen to talk about them.",
 ])
 def test_an_honest_letter_passes(text):
@@ -41,6 +43,9 @@ def test_an_honest_letter_passes(text):
     ("I led the data team at Example Retail Co.", "led"),
     ("My models reached 99% accuracy.", "99"),
     ("I looked after 500 engines.", "500"),
+    ("I would like to help, using my experience with Docker.", "Docker"),
+    ("I would like to bring Kubernetes and Docker to the team.", "Docker"),
+    ("I would like to work with Kubernetes.", "Kubernetes"),
     ("Your platform serves 5,000 airlines.", "5000"),
     ("I have used AWS for years. I haven't used Docker yet.", "AWS"),
     ("Dear [Hiring Manager], I know Python.", "blank"),

@@ -385,3 +385,32 @@ def test_eligibility_sees_the_work_and_how_long_it_lasted():
     ai, sent = service(json.dumps({"conditions": []}))
     Tailor(ai).eligibility(R, J)
     assert R.experience[0].bullets[0] in sent[0].content.decode()
+
+
+def test_an_answer_refused_for_a_tool_call_is_asked_for_again():
+    slip = (400, {"error": {"message": "Tool choice is none, but model called a tool"}})
+    ai, sent = service(slip, slip, J.model_dump_json(), name="groq")
+    assert ai.structured(type(J), "s", [("text", "x")]) == J and len(sent) == 3
+    ai, sent = service((400, {"error": {"message": "Failed to generate JSON"}}), slip, J.model_dump_json(), name="groq")
+    assert ai.structured(type(J), "s", [("text", "x")]) == J and "response_format" not in body(sent[2])
+    ai, sent = service(slip, slip, slip, slip, name="groq")
+    with pytest.raises(AIError, match="usable answer"):
+        ai.structured(type(J), "s", [("text", "x")])
+    assert len(sent) == 4
+
+
+def test_groq_is_held_to_the_shape_and_falls_back():
+    from tailor import providers as providers_module, schemas
+    ai, sent = service(J.model_dump_json(), name="groq", model="openai/gpt-oss-120b")
+    assert ai.structured(type(J), "s", [("text", "x")]) == J
+    form = body(sent[0])["response_format"]["json_schema"]
+    assert form["strict"] and form["schema"]["additionalProperties"] is False and set(form["schema"]["required"]) == set(type(J).model_fields)
+    for shape in (schemas.Resume, schemas.Research, schemas.Answers, schemas.Fit, schemas.TailorPlan, schemas.Letter, schemas.Mends):
+        made = json.dumps(providers_module._strict(shape))
+        assert "$ref" not in made and '"default"' not in made and made.count('"properties"') == made.count('"additionalProperties": false')
+    no = (400, {"error": {"message": "This model does not support response format `json_schema`"}})
+    ai, sent = service(no, J.model_dump_json(), name="groq", model="openai/gpt-oss-20b")
+    assert ai.structured(type(J), "s", [("text", "x")]) == J and body(sent[1])["response_format"] == {"type": "json_object"}
+    ai, sent = service(J.model_dump_json(), name="groq", model="qwen/qwen3.8-27b")
+    ai.structured(type(J), "s", [("text", "x")])
+    assert body(sent[0])["response_format"] == {"type": "json_object"}

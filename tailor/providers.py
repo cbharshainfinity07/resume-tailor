@@ -96,23 +96,26 @@ class Provider:
         return reply.parsed_output
 
     def _compatible_structured(self, shape, system, parts):
-        system = (f"{system}\n\nReply with one JSON object and nothing else. It must follow this JSON Schema:\n"
+        system = (f"{system}\n\nReply with one JSON object and nothing else. You have no tools to call. It must follow this JSON Schema:\n"
                   f"{json.dumps(shape.model_json_schema())}")
         messages = [{"role": "system", "content": system},
                     {"role": "user", "content": [_compatible_part(*p) for p in parts]}]
         # OpenRouter holds back credit for the longest possible answer, so cap it.
         limit = {"max_tokens": 32000} if self.name == "openrouter" else {}
-        extra = {"response_format": {"type": "json_object"}}
+        # The surest way first. A service that refuses one is asked in the next.
+        ways = [{"response_format": {"type": "json_object"}}, {}]
+        if self.name == "groq" and "gpt-oss" in self.model:
+            ways.insert(0, {"response_format": {"type": "json_schema", "json_schema": {"name": shape.__name__, "strict": True, "schema": _strict(shape)}}})
         problem = ""
         for _ in range(2):  # one retry, telling the model what was wrong
-            body = {"model": self.model, "messages": messages, **limit, **extra}
-            try:
-                data = self._http("POST", "/chat/completions", json=body)
-            except AIError as e:
-                if not extra or not re.search("response_format|json", str(e), re.I):
-                    raise
-                extra = {}  # JSON mode isn't supported, or it failed on this answer
-                data = self._http("POST", "/chat/completions", json={"model": self.model, "messages": messages, **limit})
+            while True:
+                try:
+                    data = self._answer({"model": self.model, "messages": messages, **limit, **ways[0]})
+                    break
+                except AIError as e:
+                    if len(ways) < 2 or not re.search("response_format|json|schema|usable answer", str(e), re.I):
+                        raise
+                    ways.pop(0)  # it isn't supported, or it failed on this answer
             self.tokens += (data.get("usage") or {}).get("total_tokens") or 0
             text = ((data.get("choices") or [{}])[0].get("message") or {}).get("content") or ""
             try:
@@ -122,6 +125,17 @@ class Provider:
                 messages += [{"role": "assistant", "content": text or "(empty)"},
                              {"role": "user", "content": f"That didn't fit the schema ({problem}). Send corrected JSON only."}]
         raise AIError("This model didn't return a usable answer. Try again, or choose a stronger model.")
+
+    def _answer(self, body: dict) -> dict:
+        """Now and then a model tries to use a tool it wasn't given, and the service refuses its answer. Asking again usually works."""
+        for left in (1, 0):
+            try:
+                return self._http("POST", "/chat/completions", json=body)
+            except AIError as e:
+                if not re.search(r"tool.?choice|called a tool|tool call", str(e), re.I):
+                    raise
+                if not left:
+                    raise AIError("This model didn't return a usable answer. Try again, or choose a stronger model.") from e
 
     # ---- plumbing ----
     def _http(self, method: str, path: str, waited: float = 0, **kw) -> dict:
@@ -224,6 +238,26 @@ def _claude_part(kind, value):
     media = {"image": "image/jpeg", "pdf": "application/pdf"}[kind]
     return {"type": "image" if kind == "image" else "document",
             "source": {"type": "base64", "media_type": media, "data": base64.b64encode(value).decode()}}
+
+
+def _strict(shape) -> dict:
+    """The answer's shape in the form Groq's strict mode needs: every field required, and nothing extra."""
+    whole = shape.model_json_schema()
+    parts = whole.pop("$defs", {})
+
+    def fix(x):
+        if isinstance(x, list):
+            return [fix(v) for v in x]
+        if not isinstance(x, dict):
+            return x
+        if "$ref" in x:
+            return fix(parts[x["$ref"].split("/")[-1]])
+        if x.get("type") == "object":
+            fields = {k: fix(v) for k, v in x["properties"].items()}
+            return {"type": "object", "properties": fields, "required": list(fields), "additionalProperties": False}
+        return {k: fix(v) for k, v in x.items() if k not in ("title", "default")}
+
+    return fix(whole)
 
 
 def _compatible_part(kind, value):
