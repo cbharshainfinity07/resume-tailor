@@ -176,6 +176,9 @@ textarea { resize: vertical; }
 .skills li { display: flex; align-items: baseline; gap: 12px; padding: 5px 0; font-size: clamp(1.15rem, 1.9vw, 1.55rem); letter-spacing: -.02em; font-weight: 540; }
 .skills svg { flex: none; font-size: .8em; }
 .skills span { margin-left: auto; font-size: .95rem; font-weight: 450; letter-spacing: 0; }
+.skills .asked { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.skills .asked + span { flex: none; max-width: 45%; text-align: right; }
+.skills .proof { margin: 2px 0 0; font-size: .95rem; font-weight: 450; letter-spacing: 0; color: var(--soft); }
 .skills .gap { color: var(--mark-text); }
 .lead-match { width: 100%; background: var(--raise); border: 1.5px solid var(--line); border-radius: 16px; padding: clamp(20px, 3vw, 44px); display: grid; gap: 14px; justify-items: start; }
 .pairing { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: clamp(1.25rem, 2.2vw, 1.8rem); letter-spacing: -.03em; line-height: 1.15; }

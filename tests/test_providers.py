@@ -328,3 +328,40 @@ def test_groups_who_may_apply_become_one_condition():
     assert join(listed) == ["Any one of these groups may apply: Students pursuing Computer Science or related disciplines OR "
                             "Final-year students, recent graduates and self-taught developers", "Good English"]
     assert join(["Final-year student in Computer Engineering", "Good academic record"]) == ["Final-year student in Computer Engineering", "Good academic record"]
+
+
+LONG = ["Hands-on experience cleaning large sales datasets in Python", "Experience in the banking industry with regulated data", "Comfortable explaining model results to non-technical people"]
+
+
+def ask(*answers, must=LONG):
+    ai, sent = service(json.dumps({"answers": [dict(zip(("number", "verdict", "quote"), a)) for a in answers]}))
+    job = J.model_copy(update={"must_have": ["Python", *must], "nice_to_have": []})
+    return Tailor(ai).read_requirements(R, job), sent, job
+
+
+def test_the_ai_judges_only_long_requirements_and_must_quote_the_resume():
+    from tailor.matching import match, resume_text
+    line = R.experience[0].bullets[0]
+    got, sent, job = ask((1, "yes", line.upper()), (2, "yes", "Worked at a bank for two years"), (3, "no", ""), (9, "yes", line))
+    asked = body(sent[0])["messages"][1]["content"]
+    asked = asked if isinstance(asked, str) else json.dumps(asked)
+    assert LONG[0] in asked and "1. Python" not in asked and R.email not in asked and R.phone not in asked
+    assert set(got) == {LONG[0], LONG[2]}  # the made-up quote and the number that wasn't asked are dropped
+    alone, m = match(R, job), match(R, job, got)
+    assert LONG[0] in m.matched and m.quotes[LONG[0]] and LONG[2] in m.missing_must and m.to_read == 3
+    where = lambda x: [LONG[1] in y for y in (x.matched, x.related, x.missing_must)]
+    assert where(m) == where(alone)  # without a real quote, the app's own answer stays
+    assert line in resume_text(R)
+
+
+def test_plain_skills_never_go_to_the_ai():
+    ai, sent = service("{}")
+    job = J.model_copy(update={"must_have": ["Python", "React, Node.js or FastAPI", "Docker"], "nice_to_have": []})
+    assert Tailor(ai).read_requirements(R, job) == {} and not sent
+
+
+def test_quotes_must_be_real_words_of_the_resume():
+    from tailor.matching import quoted
+    text = "Built a voice RAG system with Qdrant.\nTests run in C++"
+    assert quoted(text, "built a Voice RAG-system") and quoted(text, "Built a voice ... with Qdrant") and quoted(text, "C++")
+    assert not any(quoted(text, q) for q in ("", "...", "with a", "Built a fast voice RAG system", "Qdran", "C", "Kafka ... Qdrant"))

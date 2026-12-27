@@ -83,6 +83,8 @@ class SavedJob(BaseModel):
     job: Job
     conditions: list[dict] | None = Field(None, max_length=100)
     basis: int | None = None
+    read: dict[str, Literal["yes", "part", "no"]] | None = Field(None, max_length=100)
+    readBasis: int | None = None
 
 
 class SavedWork(SavedResume):
@@ -94,6 +96,7 @@ class SavedWork(SavedResume):
     show: list[str] | None = None
     tips: dict | None = None
     fit: dict | None = None
+    proof: dict | None = None
 
 
 class Save(Mine):

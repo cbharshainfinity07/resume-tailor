@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { get, sample as fetchSample, type Site, type Fit, type Job, type Plan, type Research, type Tips, type Resume, type Settings } from "./api";
+import { get, sample as fetchSample, type Answers, type Site, type Fit, type Job, type Plan, type Research, type Tips, type Resume, type Settings } from "./api";
 import { useAccount, type AccountStore } from "./account";
 import { forgetJobs } from "./jobs";
 
@@ -10,6 +10,8 @@ export type Work = {
   tips?: Tips | null;
   /** Whether they may apply, and the details that answer was based on. */
   fit?: Fit & { for: string };
+  /** What the AI said about the long requirements, and the details that was based on. */
+  proof?: { for: number; answers: Answers };
   file: { name: string; data: string } | null; read: Resume | null; show: string[] | null;
 };
 const EMPTY: Work = {

@@ -1,7 +1,7 @@
 import { ArrowRight, Check, Trash } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { post, type Match } from "./api";
-import { checkedJobs, idOf, type Checked } from "./jobs";
+import { checkedJobs, idOf, keptAnswers, type Checked } from "./jobs";
 import { useStore } from "./store";
 
 type Row = Checked & { m: Match; listed: number; state: keyof typeof STATE };
@@ -45,7 +45,7 @@ export function ResultsStep() {
   useEffect(() => {
     const stop = new AbortController();
     Promise.all(jobs.map(async (c): Promise<Row> => {
-      const m = await post<Match>("match", { resume: work.resume, job: c.job }, undefined, stop.signal);
+      const m = await post<Match>("match", { resume: work.resume, job: c.job, read: keptAnswers(c, work.resume!) }, undefined, stop.signal);
       return { ...c, m, listed: m.matched.length + m.related.length + m.missing_must.length + m.missing_nice.length, state: stateOf(c) };
     })).then((all) => setRows(all.sort((a, b) => +(a.state === "no") - +(b.state === "no") || +(a.listed < 4) - +(b.listed < 4) || b.m.score - a.m.score)))
       .catch((e: Error) => e.name !== "AbortError" && setError(e.message));
@@ -66,7 +66,7 @@ export function ResultsStep() {
         if (await account.openJob(r.id)) return;
       } catch (e) { return setError((e as Error).message); }
     } else if ((work.research || work.plan) && sure !== r.id) return setSure(r.id);
-    set({ step: 2, job: r.job, isSample: false, resume: work.isSample ? null : work.resume, tips: null, fit: undefined, links: [], research: null, plan: null, accepted: null, useSummary: null, show: null });
+    set({ step: 2, job: r.job, isSample: false, resume: work.isSample ? null : work.resume, tips: null, fit: undefined, proof: undefined, links: [], research: null, plan: null, accepted: null, useSummary: null, show: null });
   };
   const remove = async (r: Row) => {
     if (user && r.stage && sure !== `-${r.id}`) return setSure(`-${r.id}`);

@@ -32,7 +32,7 @@ These checks don't catch everything. Read the final file before you send it.
 
 ## You know where you stand
 
-The score comes from ordinary code, not from the AI's opinion: required skills count for 70%, nice-to-have skills for 15% and overall wording for 15%. If the opening only accepts certain degrees or years, you find out before you spend time on it.
+Skill names are matched by ordinary code. Requirements written as long sentences are read by your AI, and an answer in your favour counts only if it quotes words that are really in your resume. In the score, required skills count for 70%, nice-to-have skills for 15% and overall wording for 15%. If the opening only accepts certain degrees or years, you find out before you spend time on it.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/match-dark.png">
@@ -125,6 +125,8 @@ The key is kept in your browser tab, or on your computer if you tick **Remember 
 Read these with care. The author of the skills file also wrote the made-up people, so the 98% flatters it. The real posts are the fairer test: their words were labelled before the app saw them, and nothing was changed afterwards. Long sentences are still hard, so check the list yourself.
 
 Skill names are looked up in `tailor/skills.txt`. For sentences, a small logistic regression decides from 15 signals, such as how many of the named skills are shown and how many words are unknown. It is trained on 247 requirements. With each person judged by a model that never saw them, it was right 90.7% of the time and plain rules 89.1%.
+
+With an AI key, the long sentences go to your AI in one question per job, with your career details but not your name or contact details. The app checks each quote against your resume and throws away an answer whose quote isn't there. Its own answer above is used then, and whenever the AI can't be reached.
 
 To add a skill, add a line to `tailor/skills.txt`. Then:
 

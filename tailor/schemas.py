@@ -67,6 +67,20 @@ class Fit(BaseModel):
     conditions: list[Condition]
 
 
+class Answer(BaseModel):
+    """What the AI says about one requirement."""
+    verdict: Literal["yes", "part", "no"]
+    quote: str = ""  # the words of the resume that prove it
+
+
+class NumberedAnswer(Answer):
+    number: int
+
+
+class Answers(BaseModel):
+    answers: list[NumberedAnswer]
+
+
 class CompanyWork(BaseModel):
     name: str
     what_it_is: str

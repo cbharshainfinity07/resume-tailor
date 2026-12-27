@@ -25,7 +25,7 @@ from tailor.matching import match, resume_text
 from tailor.providers import AIError, Provider
 from tailor.pdf_layout import pictures
 from tailor.projects import find, suggest
-from tailor.schemas import Job, Research, Resume, TailorPlan
+from tailor.schemas import Answer, Job, Research, Resume, TailorPlan
 
 HOSTS = settings.HOSTS or ["localhost", "127.0.0.1", "testserver"]
 MAX_FILE, MAX_PHOTOS, MAX_BODY = settings.MAX_FILE, 8, 50_000_000
@@ -137,6 +137,10 @@ class Pair(BaseModel):
     job: Job
 
 
+class Judged(Pair):
+    read: dict[str, Answer] = {}  # what the AI said about the longer requirements
+
+
 class ResearchRequest(Pair):
     links: list[str] = []
 
@@ -186,12 +190,11 @@ class LinksRequest(BaseModel):
     proven: list[str] = []  # the ones this project's page shows, each with its line
 
 
-class SuggestRequest(LinkRequest):
-    resume: Resume
-    job: Job
+class SuggestRequest(LinkRequest, Judged):
+    pass
 
 
-class BriefRequest(Pair):
+class BriefRequest(Judged):
     research: Research
 
 
@@ -200,8 +203,13 @@ class CheckRequest(BaseModel):
 
 
 @app.post("/api/match")
-def score(r: Pair):
-    return match(r.resume, r.job)
+def score(r: Judged):
+    return match(r.resume, r.job, r.read)
+
+
+@app.post("/api/requirements")
+def requirements(ai: AI, r: Pair):
+    return {"answers": Tailor(ai).read_requirements(r.resume, r.job)}
 
 
 @app.post("/api/research")
@@ -221,7 +229,7 @@ def eligibility(ai: AI, r: Pair):
 
 @app.post("/api/projects/suggest")
 def suggest_projects(ai: AI, r: SuggestRequest):
-    return suggest(r.link, r.resume, r.job, Tailor(ai).judge, given=r.github)
+    return suggest(r.link, r.resume, r.job, Tailor(ai).judge, given=r.github, read=r.read)
 
 
 @app.post("/api/projects/read")
@@ -273,7 +281,7 @@ def preview(r: FinalRequest):
 
 @app.post("/api/download/brief")
 def download_brief(r: BriefRequest):
-    return send_file(write_brief(r.job, r.research, match(r.resume, r.job).missing_must),
+    return send_file(write_brief(r.job, r.research, match(r.resume, r.job, r.read).missing_must),
                      "Interview_brief", r.job.company or r.job.title)
 
 

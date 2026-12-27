@@ -5,7 +5,7 @@ import type { Work } from "./store";
 
 export type User = { id: number; email: string };
 type SavedResume = Pick<Work, "read" | "missed" | "file"> & { resume: Resume };
-type SavedWork = SavedResume & Pick<Work, "links" | "research" | "plan" | "accepted" | "useSummary" | "show" | "tips" | "fit">;
+type SavedWork = SavedResume & Pick<Work, "links" | "research" | "plan" | "accepted" | "useSummary" | "show" | "tips" | "fit" | "proof">;
 /** What this tab last saved, and for whom. */
 type Synced = { owner: number; work: string; resume: string };
 
@@ -55,12 +55,12 @@ export function useAccount(work: Work, setWork: (w: Work) => void, empty: Work, 
     const next: Synced = { owner: u.id, work: workTag(w), resume: resumeTag(w) };
     if (mine && last.work === next.work) return true;
     setSaving("saving");
-    const { read, missed, links, research, plan, accepted, useSummary, show, tips, fit } = w;
+    const { read, missed, links, research, plan, accepted, useSummary, show, tips, fit, proof } = w;
     const resume = { resume: w.resume, read, missed };
     const stage = plan ? "tailored" as const : research ? "researched" as const : undefined;
     const body = {
       user: u.id, newest: mine ? last.resume !== next.resume : here.current, resume, job: w.job ? keepJob(w.job, { stage }) : null,
-      work: stage && w.job ? { ...resume, links, research, plan, accepted, useSummary, show, tips, fit } : null,
+      work: stage && w.job ? { ...resume, links, research, plan, accepted, useSummary, show, tips, fit, proof } : null,
       file: fileTag(w.file), file_name: w.file?.name ?? "",
     };
     try {
@@ -151,7 +151,7 @@ export function useAccount(work: Work, setWork: (w: Work) => void, empty: Work, 
   const removeJob = useCallback(async (id: string) => {
     const u = who.current, w = now.current;
     if (u) {
-      if (w.job && !w.isSample && idOf(w.job) === id) replace({ ...w, job: null, links: [], research: null, plan: null, accepted: null, useSummary: null, show: null, tips: null, fit: undefined });
+      if (w.job && !w.isSample && idOf(w.job) === id) replace({ ...w, job: null, links: [], research: null, plan: null, accepted: null, useSummary: null, show: null, tips: null, fit: undefined, proof: undefined });
       await inLine(() => post("account/jobs/remove", { user: u.id, id }));
     }
     dropJob(id);

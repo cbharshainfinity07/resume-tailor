@@ -9,7 +9,7 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
 from .knowledge import ALSO_WORDS, DEFINITE, TOOLS, close_to, key, named, shown, skill_of, words
-from .schemas import Job, Resume
+from .schemas import Answer, Job, Resume
 
 # Nearly every posting asks for these and a resume can't show them by listing a word, so they don't affect the score.
 NOT_SCORED = {"problem-solving", "problem solving", "debugging", "communication", "teamwork", "analytical thinking",
@@ -207,17 +207,42 @@ class Match:
     missing_nice: list[str]
     text_similarity: float
     close: dict[str, str] = field(default_factory=dict)  # for each related skill, what the resume has instead
+    quotes: dict[str, str] = field(default_factory=dict)  # for each requirement the AI judged, the words that prove it
+    to_read: int = 0  # how many requirements an AI would judge better
 
 
-def match(resume: Resume, job: Job) -> Match:
-    text = resume_text(resume)
-    matched, related, close = [], [], {}
+def _asked(skills: list[str]) -> list[str]:
+    return [x for x in dict.fromkeys(x for s in skills for x in split_list(s)) if x.strip().lower() not in NOT_SCORED]
+
+
+def to_read(job: Job) -> list[str]:
+    """Requirements written as sentences, which take real reading. Plain skill names are settled by the skills file."""
+    return [s for s in dict.fromkeys(_asked([*job.must_have, *job.nice_to_have])) if is_sentence(s) and not all(map(skill_of, choices(s)))]
+
+
+def quoted(text: str, quote: str) -> bool:
+    """The quote is really in the text. Spacing, punctuation and capitals may differ, and "..." may skip a part."""
+    plain = lambda s: re.findall(r"[^\W_][\w+#]*", s.lower())
+    whole = f" {' '.join(plain(text))} "
+    parts = [p for x in re.split(r"\.{3}|…", quote) if (p := plain(x))]
+    return any(w not in STOP for p in parts for w in p) and all(f" {' '.join(p)} " in whole for p in parts)
+
+
+def match(resume: Resume, job: Job, read: dict[str, Answer] | None = None) -> Match:
+    """read holds the AI's answers about long requirements, once their quotes were checked."""
+    text, read = resume_text(resume), read or {}
+    matched, related, close, quotes = [], [], {}, {}
+    sentences = to_read(job)
 
     def coverage(skills):
         got, missing = 0.0, []
         for s in skills:
             verdict, by = rules(text, s)
-            if is_sentence(s):
+            if s in read and s in sentences:
+                verdict, by = read[s].verdict, ""
+                if verdict != "no" and read[s].quote:
+                    quotes[s] = read[s].quote
+            elif is_sentence(s):
                 verdict = trained(signals(text, s, verdict))
             if verdict == "yes":
                 got += 1
@@ -231,10 +256,9 @@ def match(resume: Resume, job: Job) -> Match:
                 missing.append(s)
         return (got / len(skills) if skills else None), missing
 
-    split = lambda skills: list(dict.fromkeys(x for s in skills for x in split_list(s)))
-    musts = split(job.must_have)
-    must, missing_must = coverage([s for s in musts if s.strip().lower() not in NOT_SCORED])
-    nice, missing_nice = coverage([s for s in split(job.nice_to_have) if s not in musts and s.strip().lower() not in NOT_SCORED])
+    musts = _asked(job.must_have)
+    must, missing_must = coverage(musts)
+    nice, missing_nice = coverage([s for s in _asked(job.nice_to_have) if s not in musts])
 
     job_text = " ".join([job.title, *job.must_have, *job.nice_to_have, *job.responsibilities])
     try:
@@ -247,4 +271,4 @@ def match(resume: Resume, job: Job) -> Match:
     parts = [(must, MUST_WEIGHT), (nice, NICE_WEIGHT), (min(similarity / 0.5, 1.0), TEXT_WEIGHT)]
     used = [(v, w) for v, w in parts if v is not None]
     score = round(100 * sum(v * w for v, w in used) / sum(w for _, w in used))
-    return Match(score, matched, related, missing_must, missing_nice, similarity, close)
+    return Match(score, matched, related, missing_must, missing_nice, similarity, close, quotes, len(sentences))

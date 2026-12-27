@@ -27,7 +27,11 @@ export type Plan = {
 };
 export type Match = {
   score: number; matched: string[]; related: string[]; close?: Record<string, string>; missing_must: string[]; missing_nice: string[]; text_similarity: number;
+  quotes: Record<string, string>; to_read: number;
 };
+/** What the AI said about a long requirement, and the resume's words that prove it. */
+export type Answer = { verdict: "yes" | "part" | "no"; quote?: string };
+export type Answers = Record<string, Answer>;
 export type Review = {
   summary: string[];
   edits: { id: string; where: string; before: string; after: string; reason: string; problems: string[] }[];

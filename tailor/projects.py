@@ -133,7 +133,7 @@ def _quote(text: str, term: str) -> str:
     return ""
 
 
-def suggest(link: str, resume: Resume, job: Job, judge=None, transport=None, given: dict | None = None) -> dict:
+def suggest(link: str, resume: Resume, job: Job, judge=None, transport=None, given: dict | None = None, read: dict | None = None) -> dict:
     """Which of the person's public projects show what this job asks for, with the line that proves it.
 
     judge gets the new claims and returns the numbers of those whose line really proves the skill.
@@ -152,7 +152,7 @@ def suggest(link: str, resume: Resume, job: Job, judge=None, transport=None, giv
                     return _plain(r.text)
             return ""
         pages = list(pool.map(page, found[:30]))
-    now = match(resume, job)
+    now = match(resume, job, read)
     missing = [*now.missing_must, *now.missing_nice, *now.related]
     whole, names = resume_text(resume).lower(), [_key(p.name) for p in resume.projects]
     out = []

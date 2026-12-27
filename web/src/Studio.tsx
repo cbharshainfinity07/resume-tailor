@@ -1,12 +1,12 @@
 import { ArrowLeft, ArrowRight, Check, DownloadSimple, FileText, ImageSquare, Key, Minus, Trash, UserCircle, X } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { download, forPhotos, forResearch, post, type Fit, type Found, type Job, type Match, type Tips, type Plan, type Research, type Resume, type Review } from "./api";
+import { download, forPhotos, forResearch, post, type Answers, type Fit, type Found, type Job, type Match, type Tips, type Plan, type Research, type Resume, type Review } from "./api";
 import { lookUp, readPages } from "./github";
-import { checkedJobs, idOf, keepJob, mark } from "./jobs";
+import { checkedJobs, idOf, keepJob, mark, readBasis } from "./jobs";
 import { open } from "./main";
 import { ResultsStep } from "./Results";
-import { useStore } from "./store";
+import { useStore, type Work } from "./store";
 import { DotMeter, EASE, Logo, Paper, Problems, Source, Working } from "./ui";
 
 const STEPS = ["Resume", "Job", "Match", "Research", "Tailor", "Results"];
@@ -68,7 +68,7 @@ function WhatToAdd() {
   const tips = work.tips;
   const names = work.resume!.projects.map((p) => p.name);
   const named = (f: Found) => names.find((n) => key(n) && (key(f.name).startsWith(key(n)) || key(n).startsWith(key(f.name))));
-  const check = () => run("Comparing your projects with this job", async (s) => post<Tips>("projects/suggest", { github: await lookUp(link, s), link, resume: work.resume, job: work.job }, settings, s), (t) => set({ tips: t }));
+  const check = () => run("Comparing your projects with this job", async (s) => post<Tips>("projects/suggest", { github: await lookUp(link, s), link, resume: work.resume, job: work.job, read: answersFor(work) }, settings, s), (t) => set({ tips: t }));
   return (
     <section className="finder add">
       <h2>What to add</h2>
@@ -283,15 +283,36 @@ function CanApply() {
   );
 }
 
+/** The AI's answers, when they are about this resume and job. */
+const answersFor = (w: Work) => (w.resume && w.job && w.proof?.for === readBasis(w.resume, w.job) ? w.proof.answers : undefined);
+
+function Shown({ skill, quote }: { skill: string; quote?: string }) {
+  return <div className="asked">{skill}{quote && <p className="proof">“{quote}”</p>}</div>;
+}
+
 function MatchStep() {
-  const { work, setError } = useStore();
+  const { work, set, settings, setError } = useStore();
   const [m, setM] = useState<Match | null>(null);
+  const [failed, setFailed] = useState("");
+  const basis = readBasis(work.resume!, work.job!), answers = answersFor(work);
   useEffect(() => {
     const stop = new AbortController();
-    post<Match>("match", { resume: work.resume, job: work.job }, undefined, stop.signal).then(setM)
+    post<Match>("match", { resume: work.resume, job: work.job, read: answers }, undefined, stop.signal).then(setM)
       .catch((e: Error) => e.name !== "AbortError" && setError(e.message));
     return () => stop.abort();
-  }, [work.resume, work.job, setError]);
+  }, [work.resume, work.job, answers, setError]);
+  // Long requirements take real reading, so the person's AI judges those. The first score doesn't wait for it.
+  const reading = !!m?.to_read && !answers && !work.isSample && !!settings.key && !!settings.model;
+  useEffect(() => {
+    if (!reading) return;
+    const stop = new AbortController();
+    setFailed("");
+    post<{ answers: Answers }>("requirements", { resume: work.resume, job: work.job }, settings, stop.signal).then((r) => {
+      keepJob(work.job!, { read: Object.fromEntries(Object.entries(r.answers).map(([k, a]) => [k, a.verdict])), readBasis: basis });
+      set({ proof: { for: basis, answers: r.answers } });
+    }).catch((e: Error) => e.name !== "AbortError" && setFailed(e.message));
+    return () => stop.abort();
+  }, [reading, basis]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!m) return <div className="solo"><div className="ghost" /></div>;
   const listed = m.matched.length + m.related.length + m.missing_must.length + m.missing_nice.length;
   return (
@@ -300,20 +321,22 @@ function MatchStep() {
       <div className="match-top"><p className="digits">{m.score}%</p><p>match with <strong>{work.job!.title}</strong> at {work.job!.company || "this company"}</p></div>
       <DotMeter value={m.score} />
       {listed < 4 && <p>This posting names only {listed === 1 ? "one skill" : `${listed} skills`}, so treat the score as a rough guess.</p>}
+      {reading && !failed && <p className="small muted" role="status">Your AI is reading {m.to_read === 1 ? "one longer requirement" : `${m.to_read} longer requirements`}. The score may change…</p>}
+      {reading && failed && <p className="small muted">Your AI couldn’t read the longer requirements, so the app judged them by itself: {failed}</p>}
       {!work.isSample && <CanApply />}
       <div className="columns">
         <section><h2>On your resume</h2><ul className="skills">
-          {m.matched.map((s) => <li key={s}><Check weight="bold" aria-hidden /> {s}</li>)}
-          {m.related.map((s) => <li key={s}><Minus weight="bold" aria-hidden /> {s} <span className="muted">{m.close?.[s] ? `close: you have ${m.close[s]}` : "partly shown"}</span></li>)}
+          {m.matched.map((s) => <li key={s}><Check weight="bold" aria-hidden /> <Shown skill={s} quote={m.quotes[s]} /></li>)}
+          {m.related.map((s) => <li key={s}><Minus weight="bold" aria-hidden /> <Shown skill={s} quote={m.quotes[s]} /> <span className="muted">{m.close?.[s] ? `close: you have ${m.close[s]}` : "partly shown"}</span></li>)}
           {!m.matched.length && !m.related.length && <li className="muted">None of the listed skills yet</li>}
         </ul></section>
         <section><h2>Not on your resume</h2><ul className="skills">
-          {m.missing_must.map((s) => <li key={s} className="gap"><X weight="bold" aria-hidden /> {s} <span>required</span></li>)}
-          {m.missing_nice.map((s) => <li key={s}><X weight="bold" aria-hidden /> {s} <span className="muted">nice to have</span></li>)}
+          {m.missing_must.map((s) => <li key={s} className="gap"><X weight="bold" aria-hidden /> <Shown skill={s} /> <span>required</span></li>)}
+          {m.missing_nice.map((s) => <li key={s}><X weight="bold" aria-hidden /> <Shown skill={s} /> <span className="muted">nice to have</span></li>)}
           {!m.missing_must.length && !m.missing_nice.length && <li className="muted">Nothing from the list</li>}
         </ul></section>
       </div>
-      <p className="small muted">Required skills count for 70%, nice-to-have skills 15% and overall wording 15%. It’s a guide, not an employer’s score. If you do have a missing skill, add it on the Resume step.</p>
+      <p className="small muted">Required skills count for 70%, nice-to-have skills 15% and overall wording 15%. {answers && " Your AI judged the longer requirements, and an answer in your favour counts only with a real quote from your resume."} It’s a guide, not an employer’s score. If you do have a missing skill, add it on the Resume step.</p>
       {!work.isSample && <WhatToAdd />}
       <Next step={3}>Research the company</Next>
     </div>
@@ -358,7 +381,7 @@ function ResearchStep() {
       {!!r.not_found.length && <p className="small muted">Couldn’t find: {r.not_found.join("; ")}</p>}
       <div className="actions">
         <Next step={4}>Tailor my resume</Next>
-        <button className="btn line" onClick={() => download("brief", { resume: work.resume, job: work.job, research: r }).catch((e) => setError(e.message))}><DownloadSimple weight="bold" aria-hidden /> Interview brief</button>
+        <button className="btn line" onClick={() => download("brief", { resume: work.resume, job: work.job, research: r, read: answersFor(work) }).catch((e) => setError(e.message))}><DownloadSimple weight="bold" aria-hidden /> Interview brief</button>
         {!work.isSample && <button className="btn quiet" onClick={start}>Research again</button>}
       </div>
     </div>
