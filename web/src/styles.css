@@ -109,8 +109,8 @@ main:focus { outline: none; }
 .keys .btn { margin-top: 28px; }
 .home footer { position: relative; background: var(--mark); color: var(--on-mark); min-height: 78vh; display: grid; align-items: end; padding: var(--gut); overflow: clip; --solid: #11130f; --on-solid: #fff; }
 .home footer div { position: relative; }
-.home footer .source { margin-top: 26px; }
-.home footer .source a { color: inherit; }
+.home footer .ends { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; }
+.home footer .ends > a:not(.btn) { color: inherit; font-weight: 540; text-underline-offset: 4px; padding-block: 10px; }
 .big { font-size: clamp(2.7rem, 7.4vw, 6.6rem); font-weight: 640; letter-spacing: -.055em; line-height: .95; max-width: 7.2em; margin-bottom: 30px; }
 
 /* ---------- printed page ---------- */

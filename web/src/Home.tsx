@@ -199,8 +199,11 @@ export function Home() {
         <Sheets centre={[0.72, 0]} still />
         <div>
           <p className="big">Bring the job. Keep the truth.</p>
-          <Go to="/studio" className="btn solid">Tailor my resume <ArrowRight weight="bold" aria-hidden /></Go>
-          <p className="source"><Go to="/privacy" className="">Your data</Go>{site.source && <> &nbsp; <a href={site.source}>Source code</a></>}</p>
+          <div className="ends">
+            <Go to="/studio" className="btn solid">Tailor my resume <ArrowRight weight="bold" aria-hidden /></Go>
+            <Go to="/privacy" className="">Your data</Go>
+            {site.source && <a href={site.source}>Source code</a>}
+          </div>
         </div>
       </footer>
     </div>
