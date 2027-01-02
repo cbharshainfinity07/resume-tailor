@@ -7,17 +7,19 @@ import { SecretBox } from "./ui";
 
 /** Good starting choices when the service offers them. The person can change any of them. */
 const pick = (all: string[], likes: RegExp[]) => likes.map((l) => all.find((m) => l.test(m))).find(Boolean) ?? all[0] ?? "";
-const WRITERS = [/gpt-oss-120b$/];
+/** An account without credit gets no answer from a paid model. */
+const answering = (all: string[], free?: boolean) => free && all.some((m) => m.endsWith(":free")) ? all.filter((m) => m.endsWith(":free")) : all;
+const WRITERS = [/gpt-oss-120b$/, /intellect-[\d.]+:free$/, /^z-ai\/glm-[\d.]+:free$/, /gemma-[\w.-]+:free$/];
 const READERS = [/qwen3\.\d+-27b$/, /gemini-[\d.]+-flash-lite$/, /gemini-[\d.]+-flash$/];
 const nameOf = (id: string) => PROVIDERS.find((p) => p.id === id)?.name ?? id;
 
-type Checked = { models: string[]; readers: string[] | null; busy?: boolean; problem?: string };
+type Checked = { models: string[]; readers: string[] | null; free?: boolean; busy?: boolean; problem?: string };
 const UNCHECKED: Checked = { models: [], readers: null };
 
 async function check(s: Settings): Promise<Checked> {
   try {
-    const r = await post<{ models: string[]; photo_models: string[] | null }>("models", {}, s);
-    return { models: r.models, readers: r.photo_models, problem: r.models.length ? "" : "The key works, but the service listed no chat models. Type a model name below." };
+    const r = await post<{ models: string[]; photo_models: string[] | null; free_only: boolean }>("models", {}, s);
+    return { models: r.models, readers: r.photo_models, free: r.free_only, problem: r.models.length ? "" : "The key works, but the service listed no chat models. Type a model name below." };
   } catch (e) {
     return { ...UNCHECKED, problem: (e as Error).message };
   }
@@ -81,9 +83,9 @@ export function KeyPanel() {
     const r = await check(form);
     setMain(r);
     if (!r.models.length) return;
-    const model = form.model && r.models.includes(form.model) ? form.model : pick(r.models, WRITERS);
+    const model = form.model && r.models.includes(form.model) ? form.model : pick(answering(r.models, r.free), WRITERS);
     const readers = r.readers && !r.readers.includes(model) ? r.readers : null;
-    const chosen = { model, ...(!second && !form.photoModel && readers ? { photoModel: pick(readers, READERS) } : {}) };
+    const chosen = { model, ...(!second && !form.photoModel && readers ? { photoModel: pick(answering(readers, r.free), READERS) } : {}) };
     change(chosen);
     if (!second) then?.({ ...form, ...chosen });
   };
@@ -91,7 +93,15 @@ export function KeyPanel() {
     setPhoto({ ...UNCHECKED, busy: true });
     const r = await check({ ...form, provider: form.photoProvider, key: form.photoKey, baseUrl: "" });
     setPhoto(r);
-    if (r.models.length && !form.photoModel) change({ photoModel: pick(r.readers ?? r.models, READERS) });
+    if (r.models.length && !form.photoModel) change({ photoModel: pick(answering(r.readers ?? r.models, r.free), READERS) });
+  };
+
+  /** The photo key does everything, and the old main key steps in when that one hits its limit. */
+  const useForAll = () => {
+    setSecond(false);
+    setMain(UNCHECKED);
+    change({ provider: form.photoProvider, key: form.photoKey, model: "", researchModel: "", baseUrl: "",
+      backup: form.key && form.model && form.provider !== "custom" ? { provider: form.provider, key: form.key, model: form.model } : form.backup });
   };
 
   const custom = form.provider === "custom";
@@ -146,6 +156,12 @@ export function KeyPanel() {
               <Outcome of={photo} />
               <ModelBox id="photo-model" label="Model for reading job photos" value={form.photoModel} from={photo.readers ?? photo.models} onChange={(photoModel) => change({ photoModel })}
                 help={photo.readers ? `This list shows only ${nameOf(form.photoProvider)} models that accept images.` : "It must accept images."} />
+              {form.photoKey.trim() && form.photoProvider !== form.provider && <button type="button" className="btn line" onClick={useForAll}>Use {nameOf(form.photoProvider)} for everything</button>}
+            </div>}
+            {form.backup && <div className="second backup">
+              <p><b>Backup: {nameOf(form.backup.provider)}</b> <span className="muted">{form.backup.model}</span></p>
+              <p className="small muted">The app uses this key when your main one has hit its limit.</p>
+              <button type="button" className="btn line" onClick={() => change({ backup: null })}>Remove backup</button>
             </div>}
             <details>
               <summary>Deeper company research (optional)</summary>

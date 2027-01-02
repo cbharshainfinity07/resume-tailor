@@ -436,3 +436,34 @@ def test_an_empty_answer_is_asked_for_again():
     ai, sent = service("", json.dumps({"lines": []}))
     assert ai.structured(ai_module.Mends, "x", [("text", "y")]).lines == [] and len(sent) == 2
     assert len(body(sent[1])["messages"]) == 2 and body(sent[1]).get("response_format") != body(sent[0]).get("response_format")
+
+
+def test_openrouter_models_are_asked_to_think_briefly():
+    def ask(model, *answers):
+        sent, left = [], list(answers)
+
+        def handle(r):
+            sent.append(json.loads(r.content))
+            code, reply = left.pop(0)
+            return httpx.Response(code, json=reply)
+        Provider("openrouter", "k", model, transport=httpx.MockTransport(handle)).structured(ai_module.Mends, "x", [("text", "y")])
+        return [b.get("reasoning") for b in sent]
+    good = 200, {"choices": [{"message": {"content": '{"lines": []}'}}]}
+    refused = 400, {"error": {"message": "reasoning.effort is not supported"}}
+    assert ask("a/thinker:free", good) == [{"effort": "low"}] and ask("openai/gpt-oss-120b", good) == [None]
+    assert ask("a/other", refused, good) == [{"effort": "low"}, None]
+
+
+def test_an_account_without_credit_is_noticed():
+    def handle(r):
+        return httpx.Response(200, json={"data": {"is_free_tier": True}} if r.url.path.endswith("/key") else {"data": [{"id": "a/b:free"}]})
+    ai = Provider("openrouter", "k", transport=httpx.MockTransport(handle))
+    assert ai.models() == ["a/b:free"] and ai.free_only
+
+
+def test_partly_with_proof_does_not_outweigh_a_clear_yes():
+    asked = "Hands-on experience writing Python services"
+    job = J.model_copy(update={"must_have": [asked], "nice_to_have": []})
+    line = R.experience[0].bullets[0]
+    assert match(R, job).matched
+    assert match(R, job, {asked: Answer(verdict="part", quote=line)}).matched and not match(R, job, {asked: Answer(verdict="no")}).matched

@@ -19,6 +19,10 @@ class AIError(Exception):
     """A problem worth showing to the person using the app."""
 
 
+class Busy(AIError):
+    """The service can't answer with this key right now. Another key may work."""
+
+
 class TooLong(AIError):
     """The request is larger than this model or plan allows."""
 
@@ -50,6 +54,7 @@ class Provider:
             raise AIError("Add your API key first.")
         self.name, self.model = name, model or (CLAUDE_DEFAULT if name == "claude" else "")
         self.tokens = 0
+        self.free_only = False  # an account without credit, which only free models answer
         self.photo_models: list[str] | None = None  # filled by models() when the service says which can read photos
         if name == "claude":
             self.claude = anthropic.Anthropic(api_key=api_key)
@@ -67,7 +72,8 @@ class Provider:
         if self.name == "claude":
             return [m.id for m in self.call_claude(lambda: list(self.claude.models.list(limit=100)))]
         if self.name == "openrouter":  # its model list is public, so check the key separately
-            self._http("GET", "/key")
+            about = self._http("GET", "/key").get("data")
+            self.free_only = isinstance(about, dict) and about.get("is_free_tier") is True
         found = self._http("GET", "/models").get("data") or []
         found = [m for m in found if m.get("id") and not NOT_CHAT.search(m["id"])]
         found.sort(key=lambda m: -(m.get("created") or 0))
@@ -102,6 +108,9 @@ class Provider:
                     {"role": "user", "content": [_compatible_part(*p) for p in parts]}]
         # OpenRouter holds back credit for the longest possible answer, so cap it.
         limit = {"max_tokens": 32000} if self.name == "openrouter" else {}
+        # Left alone, several of its models think as long as they can, which takes minutes. gpt-oss is quick by itself.
+        if self.name == "openrouter" and "gpt-oss" not in self.model:
+            limit["reasoning"] = {"effort": "low"}
         # The surest way first. A service that refuses one is asked in the next.
         ways = [{"response_format": {"type": "json_object"}}, {}]
         if self.name == "groq" and "gpt-oss" in self.model:
@@ -113,6 +122,9 @@ class Provider:
                     data = self._answer({"model": self.model, "messages": messages, **limit, **ways[0]})
                     break
                 except AIError as e:
+                    if "reasoning" in limit and re.search(r"reasoning|effort", str(e), re.I):
+                        del limit["reasoning"]
+                        continue
                     if len(ways) < 2 or not re.search("response_format|json|schema|usable answer", str(e), re.I):
                         raise
                     ways.pop(0)  # it isn't supported, or it failed on this answer
@@ -151,7 +163,7 @@ class Provider:
         if r.status_code in (401, 403):
             raise AIError("The service didn't accept this key. Check that it's copied fully and matches the provider.")
         if r.status_code == 402:
-            raise AIError("This account doesn't have enough credit for this model. Add credit, or choose a free model. "
+            raise Busy("This account doesn't have enough credit for this model. Add credit, or choose a free model. "
                           f"The service said: {_detail(r)}")
         if r.status_code == 413 or r.is_error and re.search(r"too large|too long|context.length|maximum context", _detail(r), re.I):
             raise TooLong("There's more text here than this model or plan allows. Use a model with a higher limit.")
@@ -162,14 +174,14 @@ class Provider:
                 time.sleep(pause)
                 return self._http(method, path, waited + pause, **kw)
             if r.status_code >= 500:
-                raise AIError("The AI service is having trouble right now. Try again soon, or choose another model. "
+                raise Busy("The AI service is having trouble right now. Try again soon, or choose another model. "
                               f"The service said: {_detail(r)}")
             if re.search(r"per day|\bTPD\b|\bRPD\b", _detail(r)):
                 wait = re.search(r"try again in ((?:\d+h)?(?:\d+m)?)", _detail(r))
                 when = f"Try again in about {wait[1]}" if wait and wait[1] else "Try again later"
-                raise AIError(f"You've used today's free allowance for {self.model}. {when}, or open View key and choose "
+                raise Busy(f"You've used today's free allowance for {self.model}. {when}, or open View key and choose "
                               "another model, which may have its own allowance.")
-            raise AIError("This model is busy, or your key has hit its limit. Wait a minute, or choose another model. "
+            raise Busy("This model is busy, or your key has hit its limit. Wait a minute, or choose another model. "
                           f"The service said: {_detail(r)}")
         if r.is_error:
             raise AIError(f"The AI service returned an error: {_detail(r)}")

@@ -18,7 +18,7 @@ PLAIN = set("""a an the and or but nor so of in on at to for from by with withou
 that which who whose this these those it its their there here is are was were be been being am do did done has have had having can could will would may
 when where while after before during until if not no also both each every all any some such via using used use i my me we our you your he she they them
 one two three based include included including feature featured featuring project built build make made making create created creating develop developed developing implement
-implemented implementing write wrote written work working worked up out off down about around plus how what why etc along together same other another set setup let lets letting allow allows allowing enable enables enabling employing employed utilizing utilized leveraging leveraged taking""".split())
+implemented implementing write wrote written work working worked up out off down about around plus how what why etc along together same other another set setup let lets letting allow allows allowing enable enables enabling employing employed utilizing utilized leveraging leveraged taking perform performs performed performing provide provides provided providing""".split())
 # A summary may also say these about the person.
 ABOUT = {"experience", "experienced", "hand", "skill", "skills", "skilled", "seeking", "looking", "interested", "interest", "focus", "focused", "background", "student", "role", "opportunity"}
 # Someone who helped, or built a first version, shouldn't be turned into the one who did it all.
@@ -177,14 +177,15 @@ match matches align aligns extend extends fit fits suit suits relate related rel
 would like want hope happy glad welcome interested interests interest look looking forward chance talk discuss speak call meet hear learn more tell
 because since so that if whether then now today recently currently always often each time year month week day day-to-day mattered matter matters mean means meant
 problem problems solve solving larger bigger smaller version tried try trying spot spotting help helping useful need needs ask asks asked calls mention mentions
-went came yet there here where these this what how why who one two three both between about during before after again still already bring brings give gives
+went came hold holds yet there here where these this what how why who one two three both between about during before after again still already bring brings give gives
 experience background example detail share show shows see seen know find found think does did scale current intern internship
 student graduate degree course job project result idea question answer reason example real own every everything something someone people person""".split())
-WISH = re.compile(r"\b(?:would|could|[’']d|want|hope|like to|happy to|glad to|welcome|look(?:ing)? forward|interest(?:s|ed)?|keen)\b", re.I)
+WISH = re.compile(r"\b(?:would|could|[’']d|want|hope|like to|happy to|glad to|welcome|look(?:ing)? forward|interest(?:s|ed)?|keen|(?:writing|apply|applying) (?:for|to|about))\b", re.I)
 
 
 THEM = re.compile(r"\b(?:you|your|yours|their|role|position|posting|advert|vacancy|opening)\b", re.I)
-MY_PAST = re.compile(r"\b(?:bring(?:ing)?|my\s+(?:\w+\s+)?(?:experience|work|background|skills?|training|time)|I\s+(?:have|had|already)|I[’']ve)\b(?!\s+not|n[’']t).*", re.I | re.S)
+# After a hope, "because I ran a ward" is a claim again.
+MY_PAST = re.compile(r"\b(?:(?:because|since|as|and|but|where|which|so)\s+I\s+(?!would|could|will|can|want|hope|may|might|like|look|am\b)\w+|bring(?:ing)?|my\s+(?:\w+\s+)?(?:experience|work|background|skills?|training|time)|I\s+(?:have|had|already)|I[’']ve)\b(?!\s+not|n[’']t).*", re.I | re.S)
 
 
 def letter_problems(text: str, resume: Resume, job: Job, research: Research | None = None) -> list[dict]:
@@ -269,6 +270,8 @@ def stiff(letter: str) -> list[dict]:
 
 def repeats(line: str, rest: str) -> bool:
     """The line says again what the rest of the letter already says."""
+    if WISH.search(line):  # what someone would like to do next is new, even in words used before
+        return False
     said, new = {_root(w) for w, *_ in words(rest)}, {_root(w) for w, *_ in words(line)} - PLAIN - LETTER
     return len(new) > 3 and len(new - said) <= 0.2 * len(new)
 

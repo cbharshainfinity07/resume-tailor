@@ -251,7 +251,9 @@ def match(resume: Resume, job: Job, read: dict[str, Answer] | None = None) -> Ma
             verdict, by = rules(text, s)
             # On a short skill the AI can only add what the file missed, and only with a quote.
             if s in read and s in sentences and (is_long(s) or VERDICTS.index(read[s].verdict) > VERDICTS.index(verdict)):
-                verdict, by = read[s].verdict, ""
+                # Both found proof, so "partly" doesn't outweigh the app's yes.
+                agreed = verdict == "yes" and read[s].verdict == "part" and bool(read[s].quote) and trained(signals(text, s, verdict)) == "yes"
+                verdict, by = "yes" if agreed else read[s].verdict, ""
                 if verdict != "no" and read[s].quote:
                     quotes[s] = read[s].quote
             elif is_sentence(s):

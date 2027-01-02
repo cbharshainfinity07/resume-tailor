@@ -82,3 +82,13 @@ def test_download_in_the_persons_own_layout():
 
 def test_projects_are_read_in_small_batches():
     assert "one and six" in web.post("/api/projects/read", headers=KEY, json={"links": []}).json()["error"]
+
+
+def test_a_used_up_key_is_told_apart_so_the_page_can_try_the_backup(monkeypatch):
+    from tailor.providers import AIError, Busy
+    for error, status in ((Busy("limit"), 429), (AIError("wrong key"), 400)):
+        def fail(*_, e=error):
+            raise e
+        monkeypatch.setattr("server.Provider.models", fail)
+        r = web.post("/api/models", json={}, headers={"X-Provider": "openrouter", "X-Api-Key": "k"})
+        assert r.status_code == status and r.json()["error"] == str(error)

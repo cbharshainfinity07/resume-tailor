@@ -183,3 +183,17 @@ def test_a_bare_title_is_not_a_first_sentence():
     assert stiff("Staff Nurse, Medical Ward. I care for 8 patients.")[0]["sentence"] == "Staff Nurse, Medical Ward."
     assert stiff("I use Python. These duties match the needs in the posting.")
     assert not stiff("You need a nurse who knows Cerner. I use it every day.") and not stiff("Your Staff Nurse role asks for Cerner. I use it.")
+
+
+def test_a_wish_in_words_used_before_is_not_a_repeat():
+    from tailor.checks import repeats
+    said = "I cleaned sales data from 12 stores with Python and Pandas."
+    assert repeats("I used Python and Pandas on sales data from 12 stores.", said)
+    assert not repeats("I would like to keep working with Python and Pandas on sales data.", said)
+
+
+def test_a_claim_hidden_behind_a_hope_is_caught():
+    from tailor.checks import letter_problems
+    assert letter_problems("I would like to help, because I ran an intensive care unit.", R, J)
+    assert not letter_problems("I would like to help, and I hope we can talk.", R, J)
+    assert not letter_problems(f"I am writing about the {J.title} position.", R, J)

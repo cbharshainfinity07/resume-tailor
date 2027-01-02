@@ -261,6 +261,7 @@ textarea { resize: vertical; }
   *, ::before, ::after { animation: none !important; transition: none !important; }
 }
 .second { display: grid; gap: 9px; padding: 4px 18px 18px; border: 1.5px solid var(--line); border-radius: 16px; }
+.backup { padding-top: 16px; }
 .finder { width: 100%; display: grid; gap: 12px; padding: 22px 0; border-block: 1.5px solid var(--line); justify-items: start; }
 .finder h2 { font-size: 1.35rem; }
 .finder-row { display: flex; flex-wrap: wrap; gap: 10px; width: 100%; }

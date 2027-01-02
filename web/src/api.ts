@@ -39,7 +39,9 @@ export type Review = {
   summary: string[];
   edits: { id: string; where: string; before: string; after: string; reason: string; problems: string[] }[];
 };
-export type Settings = { provider: string; key: string; model: string; photoProvider: string; photoKey: string; photoModel: string; researchModel: string; baseUrl: string; searchKey: string; remember: boolean };
+export type Settings = { provider: string; key: string; model: string; photoProvider: string; photoKey: string; photoModel: string; researchModel: string; baseUrl: string; searchKey: string; remember: boolean;
+  /** Used when the main key has hit its limit. */
+  backup?: { provider: string; key: string; model: string } | null };
 
 export const PROVIDERS: { id: string; name: string; hint?: string }[] = [
   { id: "openrouter", name: "OpenRouter" },
@@ -52,8 +54,8 @@ export const PROVIDERS: { id: string; name: string; hint?: string }[] = [
 
 /** The key and model for photos. A second key is optional. */
 export const forPhotos = (s: Settings): Settings => s.photoKey
-  ? { ...s, provider: s.photoProvider, key: s.photoKey, baseUrl: "", model: s.photoModel }
-  : { ...s, model: s.photoModel || s.model };
+  ? { ...s, provider: s.photoProvider, key: s.photoKey, baseUrl: "", model: s.photoModel, backup: null }
+  : { ...s, model: s.photoModel || s.model, backup: null };  // the backup model may not see pictures
 /** The main key, with the model chosen for research. */
 export const forResearch = (s: Settings): Settings => ({ ...s, model: s.researchModel || s.model });
 
@@ -98,6 +100,20 @@ async function send(path: string, init: RequestInit): Promise<Response> {
 }
 
 export async function post<T>(path: string, body: unknown, settings?: Settings, signal?: AbortSignal): Promise<T> {
+  try {
+    return await ask(path, body, settings, signal);
+  } catch (e) {
+    if (!(e instanceof Problem) || e.status !== 429 || !settings?.backup) throw e;
+    try {
+      return await ask(path, body, { ...settings, ...settings.backup, baseUrl: "" }, signal);
+    } catch (b) {
+      if (b instanceof Problem) throw new Problem(`${e.message} Your backup key didn’t work either: ${b.message}`, b.status);
+      throw b;
+    }
+  }
+}
+
+async function ask<T>(path: string, body: unknown, settings?: Settings, signal?: AbortSignal): Promise<T> {
   const form = body instanceof FormData;
   const r = await send(path, {
     method: "POST", signal, body: form ? body : JSON.stringify(body),

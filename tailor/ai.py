@@ -357,7 +357,7 @@ class Tailor:
         letter = self.ai.structured(
             Letter,
             "Write the body of a cover letter for this job, in the candidate's own voice (\"I\"). Three short paragraphs, 130 to 190 words in all.\n"
-            "- First: name the role inside a full, natural sentence (never the title alone, like a heading), and tell the one piece of work that fits it best, with the detail that proves it. Don't open with \"I am writing to\", \"I apply for\" or \"I am excited\".\n"
+            "- First: open with one natural sentence that names the role, such as \"I would like to join you as your next shift nurse.\" Then tell what the candidate did that is closest to this job, with its real numbers. Don't open with \"I am writing to\", \"I apply for\" or \"I am excited\".\n"
             "- Second: one more piece of work, or two at most, and which need in the posting it meets. Choose the closest ones. Never list everything on the resume.\n"
             "- Third: what the candidate would like to work on there, using one real thing from the research. Without research, use a task from the posting. End with one polite sentence offering to talk.\n"
             "- Every fact about the candidate must be in the resume. Never add a skill, tool, number, result, duty, feeling or story. "
@@ -367,7 +367,7 @@ class Tailor:
             "- Write the way a real person talks to someone they respect: plain words, and sentences that lead into each other. Give no reason for a result, and no purpose or effect of the work, unless the resume states it. Mix short sentences with longer ones, and start no more than two in a row with \"I\". "
             "Tell the work and stop there: never follow it with a sentence about what it shows, matches, involves or supports. No bullet points, no flattery, no salary or office location, and none of: passionate, thrilled, excited, perfect fit, "
             "aligns with, leverage, actionable, insights, engaging, dynamic, cutting-edge, track record, demonstrating, next step, contribute, I believe.\n"
-            "- Name a need of the job and then simply tell what the candidate did. Stiff: \"My experience with complaints aligns with your needs.\" Natural: \"You ask for someone who can handle complaints. At the hotel desk I took about 30 a week.\"\n"
+            "- Never repeat the wording of these instructions in the letter. Name a need of the job and then simply tell what the candidate did. Stiff: \"My experience with complaints aligns with your needs.\" Natural: \"You ask for someone who can handle complaints. At the hotel desk I took about 30 a week.\"\n"
             "- Write in the language of the job posting. Leave out the greeting, the sign-off, the name and contact details.\n\n" + DATA_RULE,
             [("text", f"<resume>\n{json.dumps(career, indent=1)}\n</resume>\n<job>\n{job.model_dump_json(indent=1)}\n</job>\n<research>\n{found}\n</research>")])
         body = re.sub(r"(\d)\s+%", r"\1%", "\n\n".join(p.strip() for p in letter.paragraphs if p.strip()))

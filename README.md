@@ -112,7 +112,9 @@ OpenAI, Gemini, Groq, Claude, and services that follow OpenAI's format (such as 
 
 You can also use two keys: for example Groq for writing and research, and OpenRouter for photos. Paste the first key, then tick **Use a second key for photos**.
 
-Models ending in `:free` cost nothing but are often busy, and may keep or train on what you send.
+**Use OpenRouter for everything** (shown there when the second key is for another provider) makes that key the main one and keeps the old one as a backup. The app then uses the backup by itself when the main key has hit its limit.
+
+Models ending in `:free` cost nothing but are often slow or busy, and may keep or train on what you send. OpenRouter [allows 50 free requests a day](https://openrouter.ai/docs/api-reference/limits), or 1,000 once you have bought $10 of credit. One application takes about 5 to 7. On an account without credit the app starts with `prime-intellect/intellect-4:free`, which wrote the most natural letters of the free models tried here in about 40 seconds for a whole application.
 
 The key is kept in your browser. Untick **Remember in this browser** on a shared computer, and it goes when you close the tab. The server passes it to the provider you chose and doesn't store it.
 

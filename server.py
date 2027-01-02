@@ -22,7 +22,7 @@ from tailor.checks import apply_plan, bullets_by_id, letter_problems, problems
 from tailor.files import write_brief, write_docx, write_letter
 from tailor.layout import keep_layout
 from tailor.matching import match, resume_text
-from tailor.providers import AIError, Provider
+from tailor.providers import AIError, Busy, Provider
 from tailor.pdf_layout import pictures
 from tailor.projects import find, suggest
 from tailor.readable import check_file
@@ -85,7 +85,7 @@ app.add_middleware(Health)  # added last, so it runs first
 
 @app.exception_handler(AIError)
 async def show_problem(_: Request, e: AIError):
-    return JSONResponse({"error": str(e)}, 400)
+    return JSONResponse({"error": str(e)}, 429 if isinstance(e, Busy) else 400)  # on 429 the page tries the person's backup key
 
 
 @app.exception_handler(AccountError)
@@ -116,7 +116,7 @@ def read(file: UploadFile) -> bytes:
 
 @app.post("/api/models")
 def models(ai: AI):
-    return {"models": ai.models(), "photo_models": ai.photo_models}
+    return {"models": ai.models(), "photo_models": ai.photo_models, "free_only": ai.free_only}
 
 
 @app.post("/api/resume")
