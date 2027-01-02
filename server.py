@@ -299,7 +299,7 @@ def download_resume(r: FinalRequest):
 def preview(r: FinalRequest):
     """Pictures of the finished pages, and what hiring software can read in them. Only a PDF can be shown exactly as it will look."""
     data, notes = r.in_own_file()
-    return {"pages": pictures(data) if r.file_name.lower().endswith(".pdf") else [], "notes": notes, "reading": check_file(r.file_name, data, r.final())}
+    return {"pages": pictures(data) if r.file_name.lower().endswith(".pdf") else [], "notes": notes, "reading": check_file(r.file_name, data, r.final(), r.read)}
 
 
 @app.post("/api/download/brief")

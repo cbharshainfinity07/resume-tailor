@@ -10,7 +10,9 @@ from PIL import Image
 from tailor import ai as ai_module
 from tailor import demo, sources
 from tailor.ai import Tailor, found_urls, pdf_text
+from tailor.matching import match
 from tailor.providers import AIError, Provider
+from tailor.schemas import Answer
 
 R, J = demo.RESUME, demo.JOB
 
@@ -39,11 +41,11 @@ def test_any_service_can_answer(wrap):
     assert sent[0].headers["authorization"] == "Bearer test-key" and ai.tokens == 10
 
 
-def test_bad_answer_is_retried_once_with_the_reason():
+def test_bad_answers_are_retried_with_the_reason():
     ai, sent = service('{"title": "x"}', J.model_dump_json())
     assert Tailor(ai).read_job("ML engineer", []) == J
     assert "didn't fit the schema" in body(sent[1])["messages"][-1]["content"]
-    ai, _ = service("no", "still no")
+    ai, _ = service("no", "still no", "no again")
     with pytest.raises(AIError, match="stronger model"):
         Tailor(ai).read_job("ML engineer", [])
 
@@ -354,10 +356,24 @@ def test_the_ai_judges_only_long_requirements_and_must_quote_the_resume():
     assert line in resume_text(R)
 
 
-def test_plain_skills_never_go_to_the_ai():
+def test_tools_known_by_name_never_go_to_the_ai():
     ai, sent = service("{}")
     job = J.model_copy(update={"must_have": ["Python", "React, Node.js or FastAPI", "Docker"], "nice_to_have": []})
     assert Tailor(ai).read_requirements(R, job) == {} and not sent
+
+
+def test_short_skills_in_other_words_get_a_closer_look():
+    """The AI can add a skill the app missed, with a quote, but can't take one away."""
+    job = J.model_copy(update={"must_have": ["Python", "Shop figures", "Beekeeping"], "nice_to_have": []})
+    line = R.experience[0].bullets[0]
+    reply = {"answers": [{"number": 1, "verdict": "yes", "quote": line}, {"number": 2, "verdict": "yes", "quote": "kept bees for years"}]}
+    ai, sent = service(json.dumps(reply))
+    answers = Tailor(ai).read_requirements(R, job)
+    assert "<requirements>\n1. Shop figures\n2. Beekeeping\n</requirements>" in body(sent[0])["messages"][1]["content"][0]["text"]
+    m = match(R, job, answers)
+    assert m.matched[:2] == ["Python", "Shop figures"] and m.quotes == {"Shop figures": line} and m.missing_must == ["Beekeeping"]
+    down = {"Python": Answer(verdict="no")}
+    assert "Python" in match(R, job, down).matched
 
 
 def test_quotes_must_be_real_words_of_the_resume():
@@ -414,3 +430,9 @@ def test_groq_is_held_to_the_shape_and_falls_back():
     ai, sent = service(J.model_dump_json(), name="groq", model="qwen/qwen3.8-27b")
     ai.structured(type(J), "s", [("text", "x")])
     assert body(sent[0])["response_format"] == {"type": "json_object"}
+
+
+def test_an_empty_answer_is_asked_for_again():
+    ai, sent = service("", json.dumps({"lines": []}))
+    assert ai.structured(ai_module.Mends, "x", [("text", "y")]).lines == [] and len(sent) == 2
+    assert len(body(sent[1])["messages"]) == 2 and body(sent[1]).get("response_format") != body(sent[0]).get("response_format")

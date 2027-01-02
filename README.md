@@ -133,9 +133,19 @@ The key is kept in your browser. Untick **Remember in this browser** on a shared
 
 Read these with care. The author of the skills file also wrote the made-up people, so the 98% flatters it. The real posts are the fairer test: their words were labelled before the app saw them, and nothing was changed afterwards. Long sentences are still hard, so check the list yourself.
 
-Skill names are looked up in `tailor/skills.txt`. For sentences, a small logistic regression decides from 15 signals, such as how many of the named skills are shown and how many words are unknown. It is trained on 247 requirements. With each person judged by a model that never saw them, it was right 90.7% of the time and plain rules 89.1%.
+**Jobs outside tech.** `training/fields.txt` has 12 more made-up people: a nurse, accountant, teacher, mechanical engineer, salesperson, chef, paralegal, warehouse team leader, recruiter, designer, developer and support agent. Six were used for practice. This is the first score of the other six, before and after the work:
 
-With an AI key, the long sentences go to your AI in one question per job, with your career details but not your name or contact details. The app checks each quote against your resume and throws away an answer whose quote isn't there. Its own answer above is used then, and whenever the AI can't be reached.
+| Six people kept for testing | Before | After |
+| --- | --- | --- |
+| Skills, 58 | 62% right | 97% right |
+| Rewrites, true and untrue, 36 | 89% right | 89% right |
+| Cover letter sentences, true and untrue, 24 | 88% right | 88% right |
+
+Their mistakes were looked at after that, so later scores on them are no longer a fair test. The same author wrote these people and the skills file too. As a check in the other direction, each of the 12 was compared with the other 11 jobs: of 1,287 requirements, 10 came back as anything but "missing". Their own job scored 66% to 81%.
+
+Skill names are looked up in `tailor/skills.txt`, which also lists ways people describe work without naming it ("Meet parents each term" shows communicating with parents). For sentences, a small logistic regression decides from 15 signals, such as how many of the named skills are shown and how many words are unknown. It is trained on 247 requirements. With each person judged by a model that never saw them, it was right 90.7% of the time and plain rules 89.1%.
+
+With an AI key, the long sentences, and short skills the app finds nothing for, go to your AI in one question per job, with your career details but not your name or contact details. The app checks each quote against your resume and throws away an answer whose quote isn't there. Its own answer above is used then, and whenever the AI can't be reached.
 
 On the same 100 sentences, `gpt-oss-120b` got 74 right and the app alone 69. Asked again about 35 of them, it changed 4 answers, which made it 71. So the gain is small and could be chance. It found more of the skills people do have (13 of 15, against 10), but it is poor at "close" and usually calls those missing.
 
@@ -144,6 +154,7 @@ To add a skill, add a line to `tailor/skills.txt`. Then:
 ```
 python -m training.train
 python -m training.score test --show
+python -m training.fields all --show
 ```
 
 The real sentences belong to the companies that posted them, so only the numbers made from them are here (`training/posts.csv`).

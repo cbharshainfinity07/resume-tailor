@@ -1,9 +1,10 @@
 """Checks that stop the tailored resume from claiming things the original does not."""
 import re
+from collections import Counter
 from difflib import get_close_matches
 from pathlib import Path
 
-from .knowledge import named, shown, skill_of, words
+from .knowledge import named, shown, skill_of, words, in_other_words
 from .matching import choices, evidence, has_skill, resume_text
 from .schemas import Job, Research, Resume, TailorPlan
 
@@ -17,9 +18,9 @@ PLAIN = set("""a an the and or but nor so of in on at to for from by with withou
 that which who whose this these those it its their there here is are was were be been being am do did done has have had having can could will would may
 when where while after before during until if not no also both each every all any some such via using used use i my me we our you your he she they them
 one two three based include included including feature featured featuring project built build make made making create created creating develop developed developing implement
-implemented implementing write wrote written work working worked up out off down about around plus how what why etc along together same other another set setup let lets letting allow allows allowing enable enables enabling employing employed utilizing utilized leveraging leveraged""".split())
+implemented implementing write wrote written work working worked up out off down about around plus how what why etc along together same other another set setup let lets letting allow allows allowing enable enables enabling employing employed utilizing utilized leveraging leveraged taking""".split())
 # A summary may also say these about the person.
-ABOUT = {"experience", "experienced", "hand", "skill", "skills", "seeking", "looking", "interested", "interest", "focus", "focused", "background", "student", "role", "opportunity"}
+ABOUT = {"experience", "experienced", "hand", "skill", "skills", "skilled", "seeking", "looking", "interested", "interest", "focus", "focused", "background", "student", "role", "opportunity"}
 # Someone who helped, or built a first version, shouldn't be turned into the one who did it all.
 PART_OF_IT = ("help", "assist", "support", "contribut", "participat", "worked on", "part of", "prototype", "volunteer", "shadow", "learning")
 HELPED = PART_OF_IT[:7]
@@ -28,6 +29,8 @@ HELPED = PART_OF_IT[:7]
 # A result is a fact, but why it happened is a second claim.
 RESULT = re.compile(r"\b(rais|gr[eo]w|increas|improv|reduc|cut|boost|lift|doubl|tripl|sav|lower|drop|speed|sped|short|gain|reach)\w*\b.*\d", re.I)
 CAUSE = re.compile(r"\b(through|thanks to|via|resulting|leading to|driving|driven by|because of|by(?! (?:about |over |around |nearly |almost )?[\d₹$€£]))\b", re.I)
+
+EFFECT = re.compile(r",?\s(?:thereby |thus |while )?(?:improving|increasing|ensuring|boosting|reducing|enhancing|strengthening|streamlining|maximi[sz]ing|minimi[sz]ing|optimi[sz]ing|enabling)\b", re.I)
 
 
 def _root(word: str) -> str:
@@ -66,8 +69,27 @@ def bullets_by_id(resume: Resume) -> dict[str, dict]:
     return out
 
 
+# "One" is left out, because it's often not a number: "one of the pages".
+NUMBER_WORDS = {w: str(n) for n, w in enumerate("two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(), 2)} \
+    | {w: str(n) for n, w in zip(range(20, 100, 10), "twenty thirty forty fifty sixty seventy eighty ninety".split())}
+SHARES = {"half": "50%", "third": "33%", "quarter": "25%", "fifth": "20%", "tenth": "10%", "doubled": "2x", "tripled": "3x"}
+
+
 def _numbers(text: str) -> set[str]:
-    return {n.replace(",", "").rstrip(".") for n in re.findall(r"\d[\d,.]*", text)}
+    found = {n.replace(",", "").rstrip(".") for n in re.findall(r"\d[\d,.]*", text)}
+    said = re.findall(r"[a-z]+", text.lower())
+    return found | {NUMBER_WORDS[w] for w in said if w in NUMBER_WORDS}
+
+
+def _new_numbers(new: str, old: str) -> set[str]:
+    """Numbers the old text doesn't have, or has fewer of: "3 shops in three days" says more than "3 shops in five days"."""
+    count = lambda text: Counter(n for part in re.findall(r"[^\s]+", text) for n in _numbers(part))
+    return set(count(new) - count(old)) | (_numbers(new) - _numbers(old))
+
+
+def _shares(text: str) -> set[str]:
+    """Sizes of a change written as words, such as "by half"."""
+    return {m[1].lower() for m in re.finditer(r"\b(?:by|in|a|one)\s+(half|third|quarter|fifth|tenth)\b", text, re.I)} | {w for w in ("doubled", "tripled") if re.search(rf"\b{w}\b", text, re.I)}
 
 
 def _nearly(text: str, skill: str) -> bool:
@@ -80,7 +102,7 @@ def _unbacked(new: str, context: str, plain: set[str]) -> tuple[list[str], list[
     """Skills and words in the rewrite that nothing in the original backs up."""
     there, have = {_root(w) for w, *_ in words(context.replace("'", " "))}, shown(context)
     allowed = there | {r for group in SWAPS if group & there for r in group}
-    fine = lambda w: w in plain or _root(w) in allowed or w.isdigit() or len(w) < 2 and w not in "rc"
+    fine = lambda w: w in plain or _root(w) in allowed or w.isdigit() or w in NUMBER_WORDS or len(w) < 2 and w not in "rc"
     skills, covered = [], []
     for skill, written, start, end in named(new):
         parts = [w for w, *_ in words(written)]
@@ -89,6 +111,9 @@ def _unbacked(new: str, context: str, plain: set[str]) -> tuple[list[str], list[
         elif not all(map(fine, parts)) and not any(a <= start and end <= b for a, b in covered):
             skills.append(written)
             covered.append((start, end))
+    for general, spans in in_other_words(new):  # "Administer medication" says what "Give medication" shows
+        if general & have.keys():
+            covered += spans
     others = []
     for w, written, start, end in words(new):
         if not fine(w) and not re.fullmatch(r"[\d.,]+[%kKmM+x]*", written) and not any(a <= start < b for a, b in covered):
@@ -102,7 +127,9 @@ def problems(new: str, context: str, resume: Resume, job: Job, line: str = "") -
 
     The context is everything the entry says. The line is the one being rewritten, when there is one."""
     whole = resume_text(resume)
-    found = [f"Adds the number {n}, which isn't in the original entry" for n in sorted(_numbers(new) - _numbers(context))]
+    found = [f"Adds the number {n}, which isn't in the original entry" for n in sorted(_new_numbers(new, context))]
+    found += [f'Says "{w}", which the original doesn\'t' for w in sorted(_shares(new) - _shares(context))
+              if not {SHARES[w].rstrip("%x")} & _numbers(context)]
     skills, others = _unbacked(new, context, PLAIN if line else PLAIN | ABOUT)
     # "Exposure to prompt engineering or LLM-based applications" asks for two skills, and either could be slipped in.
     asked = list(dict.fromkeys([*(c for s in [*job.must_have, *job.nice_to_have] for c in (s, *choices(s))), *(s for s in resume.skills if " " in s)]))
@@ -117,7 +144,9 @@ def problems(new: str, context: str, resume: Resume, job: Job, line: str = "") -
         if has_skill(plain, word) and not has_skill(context, word):
             found.append(f'Uses "{word}", which the original doesn\'t say')
     for word in QUALITY:
-        if has_skill(new, word) and not has_skill(context, word) and not said(word):
+        # "Cut" and "reduced" are the same fact, when the original has one of them.
+        same = any(_root(word) in group and group & {_root(w) for w, *_ in words(line or context)} for group in SWAPS)
+        if has_skill(new, word) and not has_skill(context, word) and not said(word) and not same:
             found.append(f'Says "{word}", which the original doesn\'t')
     if re.search(r"\b(I|[Mm]y)\b(?!/)", new) and not re.search(r"\b(I|[Mm]y)\b(?!/)", context):
         found.append('Says "I" or "my", which resumes leave out')
@@ -128,6 +157,8 @@ def problems(new: str, context: str, resume: Resume, job: Job, line: str = "") -
                          else f'Says "{word}", which the original doesn\'t')
     if RESULT.search(line) and CAUSE.search(new) and not CAUSE.search(line):
         found.append("Says what caused the result, which the original line doesn't")
+    elif line and (m := EFFECT.search(new)) and not EFFECT.search(line):
+        found.append(f"Adds an effect (“{m[0].strip(' ,')}…”), which the original line doesn't")
     for part in PART_OF_IT:
         if part in line.lower() and not any(x in new.lower() for x in (HELPED if part in HELPED else (part, "prototyp"))):
             found.append(f'Leaves out "{re.search(re.escape(part) + r"[a-z]*", line.lower())[0]}", which makes your part sound bigger')
@@ -146,12 +177,13 @@ match matches align aligns extend extends fit fits suit suits relate related rel
 would like want hope happy glad welcome interested interests interest look looking forward chance talk discuss speak call meet hear learn more tell
 because since so that if whether then now today recently currently always often each time year month week day day-to-day mattered matter matters mean means meant
 problem problems solve solving larger bigger smaller version tried try trying spot spotting help helping useful need needs ask asks asked calls mention mentions
-yet there here where these this what how why who one two three both between about during before after again still already bring brings give gives
+went came yet there here where these this what how why who one two three both between about during before after again still already bring brings give gives
 experience background example detail share show shows see seen know find found think does did scale current intern internship
 student graduate degree course job project result idea question answer reason example real own every everything something someone people person""".split())
 WISH = re.compile(r"\b(?:would|could|[’']d|want|hope|like to|happy to|glad to|welcome|look(?:ing)? forward|interest(?:s|ed)?|keen)\b", re.I)
 
 
+THEM = re.compile(r"\b(?:you|your|yours|their|role|position|posting|advert|vacancy|opening)\b", re.I)
 MY_PAST = re.compile(r"\b(?:bring(?:ing)?|my\s+(?:\w+\s+)?(?:experience|work|background|skills?|training|time)|I\s+(?:have|had|already)|I[’']ve)\b(?!\s+not|n[’']t).*", re.I | re.S)
 
 
@@ -163,9 +195,12 @@ def letter_problems(text: str, resume: Resume, job: Job, research: Research | No
     around = " ".join([mine, resume.name, job.model_dump_json(), research.model_dump_json() if research else ""])
     have, known = shown(mine), shown(around)
     name = next(iter(re.findall(r"[^\W\d_]{3,}", job.company.lower())), "")
+    them = [name, job.title, *(w.name for w in (research.company_work if research else []))]
     out = []
     for sentence in re.split(r"(?<=[.!?])\s+|\n+", text):
-        about_me = re.search(r"\b(?:I|I[’'](?:ve|m|d)|me|my|mine|myself)\b", sentence, re.I) is not None
+        # What isn't about the company or the job is about the person: "That saved a lot of money."
+        about_me = re.search(r"\b(?:I|I[’'](?:ve|m|d)|me|my|mine|myself)\b", sentence, re.I) is not None or not (
+            THEM.search(sentence) or any(n and n.lower() in sentence.lower() for n in them))
         # A hope isn't a claim, so it may use the job's words. What someone did has to be on the resume.
         claim = sentence
         if about_me and (WISH.search(sentence) or NOT_YET.search(sentence)):
@@ -197,9 +232,39 @@ def _addresses(text: str) -> set[str]:
     return {x.rstrip(".,;)").lower() for x in re.findall(r"(?:[\w-]+\.)+[a-z]{2,}/\S+|(?:[\w-]+\.)+(?:com|app|dev|io|in|org|net|cc|ai|me)\b", text)}
 
 
+ING = re.compile(r"[A-Za-z]*[aeiouy][a-z]*ing\b")
+
+
+def _clumsy(old: str, new: str) -> list[str]:
+    """A keyword pushed to the front breaks the sentence: "Lesson planning weekly lessons and adapting them"."""
+    first = lambda text: next((written for _, written, start, _ in named(text) if start == 0 and " " in written), "")
+    if (skill := first(new)) and not first(old):
+        return [f"Starts with the keyword “{skill}” where the original starts with what was done"]
+    if bool(ING.match(new)) != bool(ING.match(old)):
+        return ["Starts in another form than the original, so it doesn’t fit the lines around it"]
+    return []
+
+
 def losses(old: str, new: str, resume: Resume) -> list[str]:
-    """A rewrite that drops a result or a tool makes the resume weaker."""
-    return [f"Leaves out {x}, which has to stay" for x in (*sorted(_numbers(old) - _numbers(new)), *(s for s in resume.skills if has_skill(old, s) and not has_skill(new, s)))]
+    """A rewrite that drops a result or a tool, or reads badly, makes the resume weaker."""
+    return _clumsy(old, new) + [f"Leaves out {x}, which has to stay" for x in (*sorted(_numbers(old) - _numbers(new)), *(s for s in resume.skills if has_skill(old, s) and not has_skill(new, s)))]
+
+
+# What every form letter says.
+STOCK = re.compile(r"\b(?:align(?:s|ed|ing)?\b|directly address|(?:these|my) skills to\b|contribut\w*|leverag\w*|passionate|thrilled|excited|perfect fit|track record|i believe|"
+                   r"demonstrat\w*|dynamic|cutting-edge|expertise|(?:would|will) allow me to|supports? that aim|opportunity to|"
+                   r"th(?:is|at|ese|ose) (?:\w+ )?(?:experience|duties|work|role|skills?|background) (?:\w+ )?(?:match|involve|support|reinforce|show|meet|reflect|gave|give|highlight|fit|relate)\w*|"
+                   r"requirements? listed)", re.I)
+
+
+def stiff(letter: str) -> list[dict]:
+    """Sentences that sound like a form letter. They aren't false, so only the AI is asked to put them in plainer words."""
+    lines = [s.strip() for s in re.split(r"(?<=[.!?])\s+|\n+", letter) if s.strip()]
+    out = [{"sentence": s, "problems": [f"“{m[0]}” sounds like a form letter. Say it the way people talk, or leave it out"]} for s in lines if (m := STOCK.search(s))]
+    # "Staff Nurse, Medical Ward." is a heading, not a first sentence.
+    if lines and len(lines) > 1 and len(lines[0].split()) < 10 and not re.search(r"\b(?:I|my|me|you|your|is|are|was|has|have|asks?|needs?|wants?)\b|[’']", lines[0], re.I) and lines[0].istitle() | (sum(w[0].isupper() for w in lines[0].split()) * 2 >= len(lines[0].split())):
+        out.insert(0, {"sentence": lines[0], "problems": ["Isn’t a full sentence. Turn it into one that says which job the letter is for, such as: I would like to be your next teacher"]})
+    return out
 
 
 def repeats(line: str, rest: str) -> bool:

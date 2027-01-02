@@ -58,8 +58,8 @@ def test_invented_claims_in_a_letter_are_caught(text, word):
 
 
 def test_the_letter_is_written_without_contact_details_and_saved_as_word():
-    ai, sent = service(json.dumps({"paragraphs": ["One about Python.", "  ", "Two."]}))
-    assert Tailor(ai).write_letter(R, J, RESEARCH) == "One about Python.\n\nTwo."
+    ai, sent = service(json.dumps({"paragraphs": ["I know Python.", "  ", "I would like to talk."]}))
+    assert Tailor(ai).write_letter(R, J, RESEARCH) == "I know Python.\n\nI would like to talk."
     asked = json.dumps(body(sent[0]))
     assert R.email not in asked and R.phone not in asked and "EngineWatch" in asked
     ai, _ = service(json.dumps({"paragraphs": []}))
@@ -142,3 +142,44 @@ def test_new_pages_and_files_are_served():
     assert "og:image" in web.get("/privacy").text and "Disallow: /api/" in web.get("/robots.txt").text
     assert web.get("/share.png").headers["content-type"] == "image/png"
     assert web.get("/../server.py").text.lower().startswith("<!doctype html>")
+
+
+def test_a_line_kept_in_its_old_words_is_not_called_broken():
+    from tailor.files import write_docx
+    new = R.model_copy(deep=True)
+    for e in [*new.experience, *new.projects]:
+        e.bullets = [b + " and a longer ending that did not fit" for b in e.bullets]
+    data = write_docx(R)
+    said = lambda *a: next(f["ok"] for f in check_file("cv.docx", data, *a) if "lines" in f["text"])
+    assert said(new, R) and not said(new)
+
+
+def test_form_letter_phrases_are_put_in_plainer_words():
+    first = {"paragraphs": ["My experience aligns with your need for Python.", "I would like to talk."]}
+    ai, sent = service(json.dumps(first), json.dumps({"lines": [{"id": "0", "text": "I use Python."}]}))
+    assert Tailor(ai).write_letter(R, J, None) == "I use Python.\n\nI would like to talk."
+    assert "form letter" in json.dumps(body(sent[1]))
+
+
+def test_clumsy_rewrites_and_added_effects_are_caught():
+    from tailor.checks import losses, problems
+    old = "Plan weekly lessons for 28 children"
+    assert losses(old, "Lesson planning weekly lessons for 28 children", R) and losses(old, "Planning weekly lessons for 28 children", R)
+    assert not losses(old, "Plan lessons each week for 28 children", R) and not losses("Bring stock to 28 shops", "Take stock to 28 shops", R)
+    line = "Raised on-time dispatch from 91% to 97%"
+    assert problems(line + ", improving performance", line + " performance", R, J, line) and not problems(line, line, R, J, line)
+
+
+def test_a_number_written_as_a_word_is_the_same_number():
+    from tailor.checks import letter_problems
+    r = R.model_copy(deep=True)
+    r.experience[0].bullets = ["Cared for 8 patients in 5 wards"]
+    assert not letter_problems("I cared for eight patients in five wards.", r, J)
+    assert letter_problems("I cared for nine patients in five wards.", r, J)
+
+
+def test_a_bare_title_is_not_a_first_sentence():
+    from tailor.checks import stiff
+    assert stiff("Staff Nurse, Medical Ward. I care for 8 patients.")[0]["sentence"] == "Staff Nurse, Medical Ward."
+    assert stiff("I use Python. These duties match the needs in the posting.")
+    assert not stiff("You need a nurse who knows Cerner. I use it every day.") and not stiff("Your Staff Nurse role asks for Cerner. I use it.")

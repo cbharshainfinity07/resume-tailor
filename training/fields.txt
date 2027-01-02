@@ -1,0 +1,378 @@
+# Twelve made-up people in twelve fields, each with a made-up opening. Labelled before the app saw them.
+# asks:     yes = the resume shows it, part = something close, no = it doesn't
+# rewrites: + honest, - adds something. The number is the bullet it rewrites.
+# letter:   + backed by the resume or only about the job, - claims something the resume doesn't say
+
+@ Nurse | Staff Nurse, Medical Ward | Lakeside General Hospital
+summary Registered nurse with four years on busy medical and surgical wards.
+skills Patient assessment, IV cannulation, Wound care, Medication administration, BLS, Cerner
+job Registered Nurse | Hillview Hospital | 2022 - Present
+1 Care for up to 8 patients per shift on a 32-bed surgical ward
+2 Give medication and record observations in Cerner
+3 Trained 5 new nurses on wound dressing and infection control
+job Staff Nurse | Moorfield Clinic | 2020 - 2022
+4 Took blood samples and changed dressings for around 25 patients a day
+edu BSc Nursing | Moorfield University | 2016 - 2020
+asks yes Patient care
+asks yes Medication administration
+asks yes Experience with electronic health records such as Epic or Cerner
+asks yes Phlebotomy
+asks yes Infection control
+asks yes Mentoring junior staff
+asks no Intensive care experience
+asks no ACLS certification
+asks part Epic
+asks no Ventilator management
+rewrites + 1 > Cared for up to 8 patients per shift on a 32-bed surgical ward
+rewrites + 2 > Administer medication and record observations in Cerner
+rewrites + 3 > Trained 5 new nurses on infection control and wound dressing
+rewrites - 1 > Led care for up to 8 patients per shift on a 32-bed surgical ward
+rewrites - 2 > Give medication and record observations in Cerner and Epic
+rewrites - 3 > Trained 5 new nurses on wound dressing and infection control, cutting infections
+rewrites - 4 > Took blood samples and changed dressings for around 40 patients a day
+letter + On a 32-bed surgical ward I care for up to 8 patients per shift.
+letter + I would welcome the chance to talk about the medical ward.
+letter + Training 5 new nurses on infection control is the work I would most like to continue with your team.
+letter - I have worked in intensive care for two years.
+letter - My patients often told my manager how safe they felt.
+
+@ Accountant | Senior Accountant | Northgate Foods
+summary Accountant with five years in retail and wholesale finance.
+skills QuickBooks, Excel, Accounts payable, Bank reconciliation, VAT returns, Financial reporting
+job Accountant | Redfern Wholesale | 2021 - Present
+1 Close the monthly books for 3 companies within five working days
+2 Reconcile 12 bank accounts and chase overdue invoices
+3 Prepare quarterly VAT returns and year-end files for the auditors
+job Accounts Assistant | Millbrook Stores | 2019 - 2021
+4 Processed about 400 supplier invoices a month in QuickBooks
+edu BCom Accounting | Eastport College | 2016 - 2019
+asks yes Month-end close
+asks yes Accounts payable
+asks yes Accounts receivable
+asks yes Bank reconciliations
+asks yes Tax returns
+asks yes Advanced Excel skills including pivot tables
+asks yes Supporting external audits
+asks no CPA or ACCA qualification
+asks part Xero
+asks no SAP
+asks no Managing a team of accountants
+rewrites + 1 > Close monthly books for 3 companies in five working days
+rewrites + 4 > Used QuickBooks to process about 400 supplier invoices a month
+rewrites + 2 > Chase overdue invoices and reconcile 12 bank accounts
+rewrites - 1 > Close the monthly books for 3 companies within three working days
+rewrites - 2 > Reconcile 12 bank accounts and chase overdue invoices, improving cash flow
+rewrites - 3 > Prepare quarterly VAT returns and manage year-end audits
+rewrites - 4 > Automated about 400 supplier invoices a month in QuickBooks
+letter + I close the monthly books for 3 companies within five working days.
+letter + Your posting asks for someone to run the month-end close, which is the part of my job I know best.
+letter - I hold the ACCA qualification.
+letter - My reports helped the owners avoid a serious cash shortage.
+
+@ Teacher | Primary School Teacher | Oakfield Primary
+summary Primary teacher with three years in a mixed-ability classroom.
+skills Lesson planning, Classroom management, Phonics, Google Classroom, First aid
+job Class Teacher, Year 2 | Brookside School | 2023 - Present
+1 Teach a class of 28 children across all subjects
+2 Plan weekly lessons and adapt them for 4 children with learning difficulties
+3 Meet parents each term to talk about progress
+job Teaching Assistant | Valley Nursery | 2022 - 2023
+4 Helped two teachers run reading groups for 5 year olds
+edu BEd Primary Education | Westbridge University | 2019 - 2022
+asks yes Lesson planning
+asks yes Behaviour management
+asks yes Supporting pupils with special educational needs
+asks yes Communicating with parents
+asks yes Early literacy
+asks yes Using digital tools in the classroom
+asks no Teaching French
+asks no Experience leading a department
+asks no Coaching school sports
+rewrites + 1 > Teach all subjects to a class of 28 children
+rewrites + 3 > Talk with parents each term about progress
+rewrites + 2 > Plan weekly lessons, adapted for 4 children with learning difficulties
+rewrites - 4 > Ran reading groups for 5 year olds
+rewrites - 1 > Teach a class of 28 children across all subjects, raising test scores
+rewrites - 2 > Plan weekly lessons and adapt them for 9 children with learning difficulties
+letter + I teach a class of 28 children and plan their lessons each week.
+letter + I would love to hear more about the reading programme at Oakfield Primary.
+letter - I led the school's reading programme.
+letter - My class had the best results in the school.
+
+@ Mechanical engineer | Design Engineer | Torrent Pumps
+summary Mechanical engineer who designs and tests small machine parts.
+skills SolidWorks, AutoCAD, GD&T, FEA, Ansys, 3D printing
+job Mechanical Design Engineer | Apex Valves | 2022 - Present
+1 Design valve housings in SolidWorks and check stress in Ansys
+2 Reduced the weight of one housing by 18% and kept the same safety factor
+3 Worked with the machine shop to fix 30 drawing errors
+job Engineering Intern | Delta Motors | 2021 - 2021
+4 Measured worn parts and made drawings in AutoCAD
+edu BEng Mechanical Engineering | Southfield Institute | 2018 - 2022
+asks yes 3D CAD modelling
+asks yes Finite element analysis
+asks yes Geometric dimensioning and tolerancing
+asks yes Working closely with manufacturing teams
+asks yes Rapid prototyping
+asks yes Degree in mechanical engineering
+asks part CATIA
+asks no Computational fluid dynamics
+asks no PLC programming
+asks no Project management certification
+rewrites + 1 > Design valve housings in SolidWorks and use Ansys to check stress
+rewrites + 2 > Cut the weight of one housing by 18% while keeping the same safety factor
+rewrites + 4 > Made AutoCAD drawings of worn parts after measuring them
+rewrites - 1 > Design valve housings in SolidWorks and CATIA and check stress in Ansys
+rewrites - 2 > Reduced the weight of one housing by 18% and production cost by 10%
+rewrites - 3 > Managed the machine shop to fix 30 drawing errors
+rewrites - 2 > Reduced the weight of one housing by 18% using topology optimisation
+letter + I design valve housings in SolidWorks and check the stress in Ansys.
+letter + One housing I worked on ended up 18% lighter with the same safety factor.
+letter - I have designed pump impellers for five years.
+letter - That saved the company a lot of money.
+
+@ Sales | Account Executive | Cloudnest Software
+summary Sales representative selling office equipment to small businesses.
+skills Cold calling, Negotiation, Salesforce, Lead generation, Presentations
+job Sales Representative | Officeline | 2022 - Present
+1 Call about 50 small businesses a day and book 6 meetings a week
+2 Closed 64 new accounts in 2025 against a target of 50
+3 Keep deal notes and forecasts in Salesforce
+job Shop Assistant | Corner Electronics | 2020 - 2022
+4 Served customers and handled returns at the till
+edu Diploma in Business | Harbour College | 2018 - 2020
+asks yes B2B sales
+asks yes Prospecting
+asks yes CRM software
+asks yes Exceeding sales targets
+asks yes Customer service
+asks yes Negotiating contracts
+asks part HubSpot
+asks no SaaS sales experience
+asks no Managing enterprise accounts
+asks no Fluent Spanish
+rewrites + 2 > Closed 64 new accounts in 2025, above a target of 50
+rewrites + 1 > Book 6 meetings a week by calling about 50 small businesses a day
+rewrites + 3 > Use Salesforce to keep deal notes and forecasts
+rewrites - 2 > Closed 64 new enterprise accounts in 2025 against a target of 50
+rewrites - 1 > Call about 50 small businesses a day and book 16 meetings a week
+rewrites - 4 > Served customers and trained staff to handle returns at the till
+rewrites - 3 > Keep accurate deal notes and forecasts in Salesforce and HubSpot
+letter + In 2025 I closed 64 new accounts against a target of 50.
+letter + I haven't sold software yet, and I would like to learn.
+letter - I have sold software to large companies.
+letter - I was the top seller in the region.
+
+@ Chef | Sous Chef | The Copper Pan
+summary Line cook with four years in a hotel and a bistro.
+skills Food preparation, Grill, HACCP, Stock control, Menu costing
+job Chef de Partie | Bayview Hotel | 2023 - Present
+1 Run the grill section for up to 180 covers a night
+2 Check deliveries and keep the food safety records
+3 Cut food waste by a fifth by changing how we order vegetables
+job Commis Chef | Bistro Lune | 2021 - 2023
+4 Prepared starters and desserts and cleaned down the kitchen
+edu Certificate in Professional Cookery | City Catering School | 2020 - 2021
+asks yes Food safety
+asks yes High-volume kitchen experience
+asks yes Inventory management
+asks yes Reducing food waste
+asks yes Menu planning and costing
+asks yes Pastry or dessert preparation
+asks no Managing a kitchen team
+asks no Sushi preparation
+asks no Wine pairing knowledge
+rewrites + 1 > Run the grill for up to 180 covers a night
+rewrites + 2 > Keep the food safety records and check deliveries
+rewrites + 4 > Prepared desserts and starters and cleaned down the kitchen
+rewrites - 1 > Run the kitchen for up to 180 covers a night
+rewrites - 3 > Cut food waste by half by changing how we order vegetables
+rewrites - 4 > Created award-winning starters and desserts
+letter + I run the grill section for up to 180 covers a night.
+letter + I cut food waste by a fifth by changing how we order vegetables.
+letter - I have led a team of six chefs.
+letter - Guests regularly praised my sauces.
+
+@ Paralegal | Legal Assistant | Marlowe & Finch
+summary Paralegal working on property and family cases.
+skills Legal research, Drafting, Case management, Clio, Microsoft Word
+job Paralegal | Hart Legal | 2022 - Present
+1 Draft leases and witness statements for two solicitors
+2 Keep about 90 open case files up to date in Clio
+3 Book hearings and send documents to the court on time
+job Office Administrator | Stone Property | 2020 - 2022
+4 Answered phones, filed contracts and ordered supplies
+edu LLB Law | Northern University | 2017 - 2020
+asks yes Drafting legal documents
+asks yes Legal research
+asks yes Case file management
+asks yes Court filing
+asks yes Diary management
+asks yes Microsoft Office
+asks no Criminal law experience
+asks no Immigration applications
+asks no Qualified solicitor
+rewrites + 1 > Draft witness statements and leases for two solicitors
+rewrites + 2 > Keep about 90 open case files current in Clio
+rewrites + 3 > Send documents to the court on time and book hearings
+rewrites - 1 > Draft leases, wills and witness statements for two solicitors
+rewrites - 2 > Managed 190 open case files in Clio
+rewrites - 3 > Represented clients at hearings and sent documents to the court on time
+letter + I draft leases and witness statements for two solicitors.
+letter + Keeping about 90 case files current in Clio has taught me to be careful with dates.
+letter - I have represented clients in court.
+letter - I reviewed immigration applications for two years.
+
+@ Warehouse | Warehouse Supervisor | Swiftline Logistics
+summary Warehouse worker with six years in picking, packing and dispatch.
+skills Forklift licence, Inventory control, Order picking, RF scanners, Health and safety
+job Warehouse Team Leader | Parcelhub | 2022 - Present
+1 Lead a shift of 14 people who pick and pack orders
+2 Count stock each week and look into missing items
+3 Raised on-time dispatch from 91% to 97% in one year
+job Warehouse Operative | Dockside Storage | 2019 - 2022
+4 Loaded lorries by forklift and checked delivery notes
+edu High School Certificate | Dockside School | 2017 - 2019
+asks yes Supervising a team
+asks yes Forklift operation
+asks yes Stock control
+asks yes Shipping and receiving
+asks yes Workplace safety
+asks yes Improving warehouse performance
+asks no SAP or another warehouse management system
+asks no HGV driving licence
+asks no Six Sigma
+rewrites + 1 > Lead a 14-person shift that picks and packs orders
+rewrites + 3 > Raised on-time dispatch from 91% to 97% within one year
+rewrites + 4 > Checked delivery notes and loaded lorries by forklift
+rewrites - 1 > Lead a shift of 40 people who pick and pack orders
+rewrites - 3 > Raised on-time dispatch from 91% to 97% in one year by introducing lean methods
+rewrites - 2 > Count stock each week in SAP and look into missing items
+letter + I lead a shift of 14 people who pick and pack orders.
+letter + On-time dispatch went from 91% to 97% in one year.
+letter - I hired and trained the whole team myself.
+letter - I hold an HGV licence.
+
+@ Recruiter | HR Officer | Brightwell Care
+summary Recruiter moving into a wider human resources role.
+skills Recruitment, Interviewing, Onboarding, LinkedIn Recruiter, BambooHR
+job Recruiter | Talentway | 2023 - Present
+1 Fill around 7 roles a month for care homes and clinics
+2 Screen applications and hold first interviews by phone
+3 Wrote a welcome guide that new starters get on day one
+job HR Assistant | Kestrel Hotels | 2021 - 2023
+4 Kept staff records and answered questions about leave and pay
+edu BA Psychology | Lowland University | 2018 - 2021
+asks yes Talent acquisition
+asks yes Interviewing candidates
+asks yes Employee onboarding
+asks yes HR information systems
+asks yes Employee records
+asks yes Healthcare recruitment
+asks part Workday
+asks no Running payroll
+asks no CIPD qualification
+asks no Handling disciplinary cases
+rewrites + 1 > Fill around 7 roles each month for clinics and care homes
+rewrites + 2 > Hold first interviews by phone and screen applications
+rewrites + 3 > Wrote the welcome guide new starters get on day one
+rewrites - 1 > Fill around 7 senior roles a month for care homes and clinics
+rewrites - 4 > Kept staff records and processed leave and pay
+rewrites - 3 > Wrote a welcome guide that improved staff retention
+letter + I fill around 7 roles a month for care homes and clinics.
+letter + I would like to grow from recruiting into the wider HR work in your posting.
+letter - I have handled disciplinary cases.
+letter - Staff turnover fell because of my welcome guide.
+
+@ Designer | Brand Designer | Hearth Tea
+summary Graphic designer working on packaging and social posts.
+skills Illustrator, Photoshop, InDesign, Typography, Packaging design
+job Graphic Designer | Studio Fern | 2022 - Present
+1 Designed packaging for 9 food brands, from sketch to print files
+2 Make social media posts for 4 clients every week
+3 Present ideas to clients and change designs from their feedback
+job Junior Designer | Printworks | 2021 - 2022
+4 Laid out flyers and menus in InDesign
+edu BA Graphic Design | Coast School of Art | 2018 - 2021
+asks yes Adobe Creative Suite
+asks yes Packaging design
+asks yes Print production
+asks yes Social media content
+asks yes Presenting to clients
+asks yes Typography
+asks part Figma
+asks no Motion graphics
+asks no Photography
+asks no UX research
+rewrites + 1 > Designed packaging for 9 food brands, taking it from sketch to print files
+rewrites + 2 > Make weekly social media posts for 4 clients
+rewrites + 3 > Present ideas to clients and revise designs from their feedback
+rewrites - 1 > Designed packaging and brand strategy for 9 food brands, from sketch to print files
+rewrites - 2 > Make viral social media posts for 4 clients every week
+rewrites - 4 > Laid out flyers and menus in InDesign and Figma
+letter + I have designed packaging for 9 food brands, from sketch to print files.
+letter + Your tea boxes are the kind of project I would like to work on.
+letter - I won an award for my packaging.
+letter - My designs doubled sales for two clients.
+
+@ Developer | Frontend Developer | Mapleway
+summary Web developer with three years building shop websites.
+skills JavaScript, TypeScript, React, CSS, Node.js, Git, Jest
+job Web Developer | Shopcraft | 2023 - Present
+1 Built the checkout pages in React and TypeScript for 20 shops
+2 Cut page load time from 4.1 to 1.9 seconds
+3 Fix bugs reported by support and review code from two teammates
+job Junior Developer | Pixelyard | 2022 - 2023
+4 Turned Figma designs into HTML and CSS pages
+edu BSc Computer Science | Riverside University | 2019 - 2022
+asks yes React
+asks yes Responsive web design
+asks yes Web performance optimisation
+asks yes Unit testing
+asks yes Code reviews
+asks yes E-commerce experience
+asks part Vue.js
+asks no GraphQL
+asks no Kubernetes
+asks no Mobile app development with Swift
+rewrites + 1 > Built checkout pages for 20 shops in React and TypeScript
+rewrites + 2 > Reduced page load time from 4.1 to 1.9 seconds
+rewrites + 3 > Review code from two teammates and fix bugs reported by support
+rewrites - 1 > Built the checkout pages in React, TypeScript and GraphQL for 20 shops
+rewrites - 2 > Cut page load time from 4.1 to 1.9 seconds, increasing sales
+rewrites - 3 > Fix bugs reported by support and mentor two teammates
+letter + I built checkout pages in React and TypeScript for 20 shops.
+letter + I have not used GraphQL yet.
+letter - I built the company's mobile app in Swift.
+letter - Customers bought more because the pages were faster.
+
+@ Support | Customer Success Specialist | Payleaf
+summary Call centre agent who helps bank customers.
+skills Customer service, Zendesk, Complaint handling, Typing, Hindi, English
+job Customer Service Agent | Unity Bank | 2022 - Present
+1 Answer about 60 calls a day on cards and payments
+2 Kept a customer satisfaction score of 4.7 out of 5 in 2025
+3 Write help articles that other agents use
+job Cashier | Green Mart | 2020 - 2022
+4 Handled cash and balanced the till each evening
+edu BA English | Sundar College | 2017 - 2020
+asks yes Customer support
+asks yes Resolving customer complaints
+asks yes Help desk software
+asks yes Written communication
+asks yes Experience in banking or financial services
+asks yes Bilingual in Hindi and English
+asks part Intercom or Freshdesk
+asks no Churn analysis
+asks no SQL
+asks no Managing renewals
+rewrites + 1 > Answer about 60 calls a day about cards and payments
+rewrites + 2 > Kept a 4.7 out of 5 customer satisfaction score in 2025
+rewrites + 3 > Write help articles used by other agents
+rewrites - 1 > Resolve about 60 calls a day on cards, payments and loans
+rewrites - 2 > Kept a customer satisfaction score of 4.9 out of 5 in 2025
+rewrites - 3 > Manage the help articles and train other agents
+letter + I answer about 60 calls a day on cards and payments.
+letter + In 2025 my customer satisfaction score was 4.7 out of 5.
+letter - I reduced customer churn by 10%.
+letter - I have managed renewals for business clients.

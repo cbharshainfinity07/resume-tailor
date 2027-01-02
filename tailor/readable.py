@@ -35,8 +35,10 @@ def _plain(text: str) -> str:
     return "".join(c for c in unicodedata.normalize("NFKC", text).lower() if c.isalnum())
 
 
-def check_file(name: str, data: bytes, resume: Resume) -> list[dict]:
-    """What a program finds in the file. Each finding says whether it's fine, in words for the person."""
+def check_file(name: str, data: bytes, resume: Resume, before: Resume | None = None) -> list[dict]:
+    """What a program finds in the file. Each finding says whether it's fine, in words for the person.
+
+    before is the resume as it was uploaded: a line too long for its space keeps its old words, which isn't a fault."""
     text, pages = raw_text(name, data)
     whole, out = _plain(text), []
 
@@ -53,8 +55,10 @@ def check_file(name: str, data: bytes, resume: Resume) -> list[dict]:
         say(not lost, f"Your {_join(there)} can be read", f"Your {_join(lost)} can’t be read, so an employer may not be able to reach you")
     if not contact["email"]:
         say(False, "", "There’s no email address on this resume")
-    lines = [b for x in [*resume.experience, *resume.projects] for b in x.bullets if len(_plain(b)) > 12]
-    broken = [b for b in lines if _plain(b) not in whole]
+    every = lambda r: [b for x in [*r.experience, *r.projects] for b in x.bullets if len(_plain(b)) > 12]
+    lines = every(resume)
+    kept = [b for b in every(before) if b not in lines and _plain(b) in whole] if before else []
+    broken = [b for b in lines if _plain(b) not in whole][len(kept):]
     if lines:
         say(len(broken) <= len(lines) // 10, "Your lines come out whole and in order",
             f"{len(broken)} of your {len(lines)} lines come out broken or mixed with other text, which columns often cause")

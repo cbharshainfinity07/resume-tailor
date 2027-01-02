@@ -8,7 +8,7 @@ from pathlib import Path
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
-from .knowledge import ALSO_WORDS, DEFINITE, TOOLS, close_to, key, named, shown, skill_of, words
+from .knowledge import ALSO_WORDS, BY_NAME, DEFINITE, TOOLS, close_to, key, named, shown, skill_of, words
 from .schemas import Answer, Job, Resume
 
 # Nearly every posting asks for these and a resume can't show them by listing a word, so they don't affect the score.
@@ -215,9 +215,16 @@ def _asked(skills: list[str]) -> list[str]:
     return [x for x in dict.fromkeys(x for s in skills for x in split_list(s)) if x.strip().lower() not in NOT_SCORED]
 
 
-def to_read(job: Job) -> list[str]:
-    """Requirements written as sentences, which take real reading. Plain skill names are settled by the skills file."""
-    return [s for s in dict.fromkeys(_asked([*job.must_have, *job.nice_to_have])) if is_sentence(s) and not all(map(skill_of, choices(s)))]
+def is_long(asked: str) -> bool:
+    """Written as a sentence, so it takes real reading."""
+    return is_sentence(asked) and not all(map(skill_of, choices(asked)))
+
+
+def to_read(job: Job, resume: Resume) -> list[str]:
+    """What an AI would judge better: long requirements, and short ones the skills file finds nothing for, which the resume may show in other words."""
+    text = resume_text(resume)
+    unsure = lambda s: rules(text, s)[0] != "yes" and not all(skill_of(c) in BY_NAME for c in choices(s))
+    return [s for s in dict.fromkeys(_asked([*job.must_have, *job.nice_to_have])) if is_long(s) or unsure(s)]
 
 
 def quoted(text: str, quote: str) -> bool:
@@ -236,13 +243,14 @@ def match(resume: Resume, job: Job, read: dict[str, Answer] | None = None) -> Ma
     """read holds the AI's answers about long requirements, once their quotes were checked."""
     text, read = resume_text(resume), read or {}
     matched, related, close, quotes = [], [], {}, {}
-    sentences = to_read(job)
+    sentences = to_read(job, resume)
 
     def coverage(skills):
         got, missing = 0.0, []
         for s in skills:
             verdict, by = rules(text, s)
-            if s in read and s in sentences:
+            # On a short skill the AI can only add what the file missed, and only with a quote.
+            if s in read and s in sentences and (is_long(s) or VERDICTS.index(read[s].verdict) > VERDICTS.index(verdict)):
                 verdict, by = read[s].verdict, ""
                 if verdict != "no" and read[s].quote:
                     quotes[s] = read[s].quote

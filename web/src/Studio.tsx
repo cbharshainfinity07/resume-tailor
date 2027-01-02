@@ -302,7 +302,7 @@ function MatchStep() {
       .catch((e: Error) => e.name !== "AbortError" && setError(e.message));
     return () => stop.abort();
   }, [work.resume, work.job, answers, setError]);
-  // Long requirements take real reading, so the person's AI judges those. The first score doesn't wait for it.
+  // Long requirements, and skills the app finds nothing for, take real reading, so the person's AI judges those. The first score doesn't wait for it.
   const reading = !!m?.to_read && !answers && !work.isSample && !!settings.key && !!settings.model;
   useEffect(() => {
     if (!reading) return;
@@ -322,8 +322,8 @@ function MatchStep() {
       <div className="match-top"><p className="digits">{m.score}%</p><p>match with <strong>{work.job!.title}</strong> at {work.job!.company || "this company"}</p></div>
       <DotMeter value={m.score} />
       {listed < 4 && <p>This posting names only {listed === 1 ? "one skill" : `${listed} skills`}, so treat the score as a rough guess.</p>}
-      {reading && !failed && <p className="small muted" role="status">Your AI is reading {m.to_read === 1 ? "one longer requirement" : `${m.to_read} longer requirements`}. The score may change…</p>}
-      {reading && failed && <p className="small muted">Your AI couldn’t read the longer requirements, so the app judged them by itself: {failed}</p>}
+      {reading && !failed && <p className="small muted" role="status">Your AI is taking a closer look at {m.to_read === 1 ? "one requirement" : `${m.to_read} requirements`}. The score may change…</p>}
+      {reading && failed && <p className="small muted">Your AI couldn’t take a closer look, so the app judged everything by itself: {failed}</p>}
       {!work.isSample && <CanApply />}
       <div className="columns">
         <section><h2>On your resume</h2><ul className="skills">
@@ -337,7 +337,7 @@ function MatchStep() {
           {!m.missing_must.length && !m.missing_nice.length && <li className="muted">Nothing from the list</li>}
         </ul></section>
       </div>
-      <p className="small muted">Required skills count for 70%, nice-to-have skills 15% and overall wording 15%. {answers && " Your AI judged the longer requirements, and an answer in your favour counts only with a real quote from your resume."} It’s a guide, not an employer’s score. If you do have a missing skill, add it on the Resume step.</p>
+      <p className="small muted">Required skills count for 70%, nice-to-have skills 15% and overall wording 15%. {answers && " Your AI looked at the requirements the app wasn’t sure about, and an answer in your favour counts only with a real quote from your resume."} It’s a guide, not an employer’s score. If you do have a missing skill, add it on the Resume step.</p>
       {!work.isSample && <WhatToAdd />}
       <Next step={3}>Research the company</Next>
     </div>

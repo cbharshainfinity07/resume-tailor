@@ -107,7 +107,7 @@ class Provider:
         if self.name == "groq" and "gpt-oss" in self.model:
             ways.insert(0, {"response_format": {"type": "json_schema", "json_schema": {"name": shape.__name__, "strict": True, "schema": _strict(shape)}}})
         problem = ""
-        for _ in range(2):  # one retry, telling the model what was wrong
+        for _ in range(3):  # up to two retries, telling the model what was wrong
             while True:
                 try:
                     data = self._answer({"model": self.model, "messages": messages, **limit, **ways[0]})
@@ -122,8 +122,11 @@ class Provider:
                 return shape.model_validate_json(_json_only(text))
             except pydantic.ValidationError as e:
                 problem = "; ".join(f"{'.'.join(map(str, x['loc'])) or 'reply'}: {x['msg']}" for x in e.errors()[:6])
-                messages += [{"role": "assistant", "content": text or "(empty)"},
-                             {"role": "user", "content": f"That didn't fit the schema ({problem}). Send corrected JSON only."}]
+                if text.strip():
+                    messages = [*messages[:2], {"role": "assistant", "content": text},
+                                {"role": "user", "content": f"That didn't fit the schema ({problem}). Send corrected JSON only."}]
+                elif len(ways) > 1:
+                    ways.pop(0)  # an empty answer says nothing to correct, so ask in another way
         raise AIError("This model didn't return a usable answer. Try again, or choose a stronger model.")
 
     def _answer(self, body: dict) -> dict:

@@ -338,6 +338,14 @@ def test_longer_requirements_are_judged_by_every_skill_they_name():
     assert len(m.matched) == 1 and len(m.missing_must) == 1
 
 
+def test_work_described_in_other_words_is_found_on_one_line_only():
+    told = cv("Meeting with the parents each term")
+    assert match(told, wants("Communicating with parents")).missing_must == []
+    assert match(cv("Report after each meeting", "Parents of two"), wants("Communicating with parents")).missing_must
+    assert match(cv("Closed the books in five working days at", "Bank of files kept"), wants("Financial services")).missing_must
+    assert match(cv("Microsoft Word"), wants("Microsoft Excel")).missing_must
+
+
 def test_everyday_words_are_not_taken_for_tools():
     c = cv("Willing to go the extra mile, excel at school and spark ideas in the room")
     assert match(c, wants("Go", "Microsoft Excel", "Apache Spark", "Room")).missing_must == ["Go", "Microsoft Excel", "Apache Spark", "Room"]

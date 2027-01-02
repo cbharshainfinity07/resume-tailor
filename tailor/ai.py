@@ -3,7 +3,7 @@ import json
 import re
 from datetime import date
 
-from .checks import letter_problems, losses, problems, repeats, bullets_by_id, clean_plan, clean_research, copy_exactly, missed_lines
+from .checks import letter_problems, losses, problems, repeats, stiff, bullets_by_id, clean_plan, clean_research, copy_exactly, missed_lines
 from .files import prepare_photo, read_docx
 from .matching import quoted, resume_text, split_list, to_read
 from .pdf_layout import read_text
@@ -185,8 +185,8 @@ class Tailor:
         return set(reply.proven)
 
     def read_requirements(self, resume: Resume, job: Job) -> dict[str, Answer]:
-        """Judges the requirements written as sentences. An answer in the person's favour counts only with a real quote."""
-        asked, text = to_read(job)[:MOST_TO_READ], resume_text(resume)
+        """Judges the requirements the app can't settle by itself. An answer in the person's favour counts only with a real quote."""
+        asked, text = to_read(job, resume)[:MOST_TO_READ], resume_text(resume)
         if not asked:
             return {}
         reply = self.ai.structured(
@@ -308,7 +308,7 @@ class Tailor:
             "Don't add verbs such as managed, planned or led, words such as skilled, proven or successful, or a reason for a result: "
             "\"Raised sales by 8%\" must not become \"Raised sales by 8% through better pricing\".\n"
             "- Reword the bullets that matter most for this job, usually two to five of them: move what the job asks for to the front, and use the job's word for "
-            "something the bullet already says. A bullet that starts with a verb keeps starting with one in the same tense, and keeps its tools, numbers and names. Leave the others alone. Refer to it by bullet_id, and give a short "
+            "something the bullet already says. Every bullet must read as a correct, natural sentence. A bullet that starts with a verb keeps starting with one in the same tense (\"Plan weekly lessons\" must not become \"Lesson planning weekly lessons\"), and keeps its tools, numbers and names. Leave the others alone. Refer to it by bullet_id, and give a short "
             "reason in plain words.\n"
             "- Keep each edited bullet and the summary about as long as the original, never more than a few words longer, "
             "so the layout stays the same.\n"
@@ -357,7 +357,7 @@ class Tailor:
         letter = self.ai.structured(
             Letter,
             "Write the body of a cover letter for this job, in the candidate's own voice (\"I\"). Three short paragraphs, 130 to 190 words in all.\n"
-            "- First: name the role, and tell the one piece of work that fits it best, with the detail that proves it. Don't open with \"I am writing to\", \"I apply for\" or \"I am excited\".\n"
+            "- First: name the role inside a full, natural sentence (never the title alone, like a heading), and tell the one piece of work that fits it best, with the detail that proves it. Don't open with \"I am writing to\", \"I apply for\" or \"I am excited\".\n"
             "- Second: one more piece of work, or two at most, and which need in the posting it meets. Choose the closest ones. Never list everything on the resume.\n"
             "- Third: what the candidate would like to work on there, using one real thing from the research. Without research, use a task from the posting. End with one polite sentence offering to talk.\n"
             "- Every fact about the candidate must be in the resume. Never add a skill, tool, number, result, duty, feeling or story. "
@@ -365,18 +365,20 @@ class Tailor:
             "- Don't call the experience a match for something bigger or different than it was. 12,000 readers is not the scale of 80,000.\n"
             "- About the company, say only what the research or the posting says. Never name a person.\n"
             "- Write the way a real person talks to someone they respect: plain words, and sentences that lead into each other. Give no reason for a result, and no purpose or effect of the work, unless the resume states it. Mix short sentences with longer ones, and start no more than two in a row with \"I\". "
-            "Don't explain what it demonstrates or shows. No bullet points, no flattery, no salary or office location, and none of: passionate, thrilled, excited, perfect fit, "
+            "Tell the work and stop there: never follow it with a sentence about what it shows, matches, involves or supports. No bullet points, no flattery, no salary or office location, and none of: passionate, thrilled, excited, perfect fit, "
             "aligns with, leverage, actionable, insights, engaging, dynamic, cutting-edge, track record, demonstrating, next step, contribute, I believe.\n"
+            "- Name a need of the job and then simply tell what the candidate did. Stiff: \"My experience with complaints aligns with your needs.\" Natural: \"You ask for someone who can handle complaints. At the hotel desk I took about 30 a week.\"\n"
             "- Write in the language of the job posting. Leave out the greeting, the sign-off, the name and contact details.\n\n" + DATA_RULE,
             [("text", f"<resume>\n{json.dumps(career, indent=1)}\n</resume>\n<job>\n{job.model_dump_json(indent=1)}\n</job>\n<research>\n{found}\n</research>")])
         body = re.sub(r"(\d)\s+%", r"\1%", "\n\n".join(p.strip() for p in letter.paragraphs if p.strip()))
         if not body:
             raise AIError("The AI sent back an empty letter. Please try again.")
         doubted = letter_problems(body, resume, job, research)
+        doubted += [d for d in stiff(body) if d["sentence"] not in {x["sentence"] for x in doubted}]
         if doubted:
             asked = [{"id": str(i), "line": d["sentence"], "problems": d["problems"]} for i, d in enumerate(doubted)]
-            for i, text in self._mend(json.dumps(career, indent=1), asked).items():
-                if i.isdigit() and int(i) < len(doubted) and not letter_problems(text, resume, job, research):
+            for i, text in self._mend(f"{json.dumps(career, indent=1)}\n</resume>\n<letter>\n{body}\n</letter>\n<resume>", asked).items():
+                if i.isdigit() and int(i) < len(doubted) and not letter_problems(text, resume, job, research) and not stiff(text):
                     old = doubted[int(i)]["sentence"]
                     body = body.replace(old, "" if repeats(text, body.replace(old, " ", 1)) else text, 1)
             body = "\n\n".join(x for p in body.split("\n\n") if (x := re.sub(r" {2,}", " ", p).strip()))

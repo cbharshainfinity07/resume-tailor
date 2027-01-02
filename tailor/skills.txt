@@ -3,6 +3,7 @@
 #   a, b < c, d     having c or d shows a and b, never the other way round
 #   x < a + b       needs both
 #   . a, b          skills with nothing to add about them, so they're noticed when missing
+#   x < meet-..parent   words in one line, in this order, with up to four others between. "meet-" is any word starting so
 #   ~ a, b, c       tools of the same kind: knowing one is close to knowing another, but isn't the same
 
 # --- names
@@ -494,3 +495,172 @@ data entry < typing speed
 . go, golang, r, fintech, edtech, healthcare, insurance, banking, retail, telecom, automotive, saas
 . driving licence, forklift, food safety, haccp, cooking, housekeeping, front desk, reception, point of sale, cash handling, hospitality
 . product management, product roadmap, stakeholder management, business analysis, requirement gathering, wireless, translation, transcription, legal research, contract drafting, litigation
+
+# --- care and health
+= registered nurse, rn
+= epic ehr, epic, epic systems
+= basic life support, bls
+= advanced cardiac life support, acls, advanced life support
+= intensive care, icu, intensive care unit, critical care
+= emergency department, emergency room, accident and emergency, casualty department
+= electronic health record, electronic medical record, ehr, emr, electronic patient record
+= vital sign, vitals
+= phlebotomy, blood draw, drawing blood, venepuncture, venipuncture, blood sampling, taking blood
+= iv cannulation, cannulation, iv insertion, intravenous therapy, iv therapy
+= infection control, infection prevention, infection prevention and control
+patient care, direct patient care, bedside care, clinical care < nursing, registered nurse, wound care, medication administration, patient assessment, phlebotomy, vital sign, care-..patient, treat-..patient, nurs-..patient, staff nurse
+nursing < registered nurse, staff nurse, nursing degree
+phlebotomy < took..blood, tak-..blood, drew..blood, draw-..blood, collect-..blood
+medication administration, administering medication, drug administration, dispensing medication < giv-..medic-, gave..medic-, administ-..medic-, dispens-..medic-, administ-..drug
+wound care, wound dressing, wound management < dress-..wound, chang-..dressing, wound..dress-
+vital sign, patient monitoring, monitoring patient < record-..observation, check-..vital, monitor-..patient, measur-..blood pressure
+electronic health record, medical record, clinical documentation, patient record < epic ehr, cerner, meditech, athenahealth, eclinicalworks, updat-..patient record, patient note, medical note
+infection control, hygiene standard < hand hygiene, sterilis-..instrument, steriliz-..instrument, infection control
+elderly care, geriatric care, care of the elderly, aged care < care home, nursing home, care-..elderly, older resident
+personal care < help-..wash-, help-..dress-..eat-, bath-..resident
+~ epic ehr, cerner, meditech, athenahealth, eclinicalworks
+. intensive care, emergency department, acls, basic life support, advanced cardiac life support, ventilator management, ventilator, triage, patient assessment, midwifery, paediatrics, physiotherapy, radiography, dialysis, oncology, surgery, pharmacy, mental health, catheterisation, catheterization
+
+# --- teaching and care of children
+= special educational needs, sen, send, special needs, special education, learning difficulty, learning disability, additional needs
+= classroom management, behaviour management, behavior management, managing a classroom
+= early year, early childhood education, eyfs, preschool teaching
+teaching, classroom teaching, instruction, delivering lesson < lesson planning, classroom management, class teacher, primary teacher, school teacher, teach-..class, taught..class, teach-..child, taught..child, teach-..student, taught..student, teach-..pupil, taught..pupil, tutoring
+lesson planning, lesson plan, planning lesson, curriculum planning < plan-..lesson, prepar-..lesson, design-..lesson, creat-..lesson
+special educational needs, inclusive teaching, differentiated instruction, differentiation, adapting lesson < support-..learning difficulty, adapt-..lesson, adapt-..child, autism, dyslexia, special educational needs
+parent communication, communicating with parent, parent engagement, working with parent, parent teacher meeting, parental engagement < meet-..parent, met..parent, talk-..parent, updat-..parent, speak-..parent, parents- evening, parent meeting
+early literacy, literacy, teaching reading, reading instruction, reading < phonics, reading group, taught..read, teach-..read
+numeracy < taught..math-, teach-..math-
+student assessment, assessing student, marking, grading < mark-..exam, grad-..exam, grad-..paper, mark-..homework, assess-..student, assess-..pupil
+educational technology, edtech tool, digital tool in the classroom, online teaching, learning management system < google classroom, moodle, canvas lms, seesaw, kahoot, smartboard, taught..online
+. safeguarding, phonics, swimming instruction, sports coaching, school leadership, teaching licence, montessori
+
+# --- law
+= paralegal, legal assistant
+= legal drafting, drafting legal document, contract drafting, drafting contract, drafting agreement, legal document preparation
+legal drafting, legal writing < draft-..contract, draft-..lease, draft-..agreement, draft-..statement, draft-..pleading, draft-..affidavit, draft-..will, wrote..brief
+case management, case file management, managing case file, matter management, file management < case file, clio, legal case, practicepanther, mycase
+court filing, e-filing, filing court document < fil-..court, send-..court, submit-..court, sent..court, lodg-..court
+litigation support, trial preparation < witness statement, prepar-..trial, prepar-..hearing, trial bundle, discovery document
+contract review, contract management, contract administration < review-..contract, negotiat-..contract, review-..agreement
+compliance, regulatory compliance < audit-..policy, compliance officer, compliance check
+~ clio, practicepanther, mycase
+. litigation, conveyancing, criminal law, family law, immigration law, intellectual property, qualified solicitor, notary, mediation, employment law, corporate law, property law
+
+# --- kitchens, hotels and shops
+= food safety, food hygiene, kitchen hygiene, food safety standard
+= point of sale, pos, till operation, cash register, epos
+food safety < haccp, servsafe, food safety record, food hygiene certificate
+food preparation, cooking, food prep < line cook, chef de partie, commis chef, sous chef, grill section, prepar-..starter, prepar-..dish, prepar-..food, cook-..meal, cook-..guest
+high-volume kitchen, high-volume kitchen experience, fast-paced kitchen, busy kitchen < cover a night, cover per night, cover a day, cover per service, cover per day
+pastry, dessert preparation, baking, pastry or dessert preparation < prepar-..dessert, mak-..dessert, made..dessert, bak-..bread, bak-..cake, pastry chef
+menu planning, menu development, menu design, recipe development < menu costing, plan-..menu, design-..menu, creat-..menu, develop-..recipe
+food cost control, menu costing, cost control < menu costing, food cost
+waste reduction, reducing food waste, reducing waste, waste control, food waste < cut..waste, reduc-..waste, less..waste
+inventory management, stock management, inventory control, stock control, inventory, stock taking, stocktaking, stock count < inventory control, stock control, count-..stock, stock take, order-..stock, check-..delivery, manag-..stock, track-..stock, manag-..inventory, cycle count
+cash handling < handl-..cash, balanc-..till, cashier, count-..till, point of sale
+point of sale < cashier, balanc-..till, square pos
+customer support, customer service, serving customer, guest service, client service < serv-..customer, serv-..guest, help-..customer, help-..guest, assist-..customer, answer-..customer, customer service agent, waiter, waitress, barista, receptionist, front desk, shop assistant, sales assistant, call centre, call center, cashier
+merchandising, visual merchandising < stock-..shelf, arrang-..display, window display
+housekeeping, cleaning < clean-..room, cleaned..kitchen
+hospitality, hospitality industry < hotel, restaurant, bistro, bar staff, resort
+reservation, booking system < opentable, opera pms, tak-..booking, tak-..reservation
+. wine, sushi, catering, bartending, barista skill, front of house, allergen
+
+# --- selling
+= b2b sales, business to business sales, b2b, b2b selling, business-to-business
+= sales target, quota, sales quota, target achievement, meeting target, meeting quota, exceeding sales target, exceeding target, achieving target, exceeding quota, meeting sales target
+sales, selling, sales experience < b2b sales, cold calling, sales representative, account executive, salesperson, sales executive, clos-..deal, clos-..account, sold, sales target
+b2b sales < sell-..business, sold..business, call-..business, sell-..company, sold..company
+prospecting, sales prospecting, lead generation, outbound sales, pipeline generation, new business development, business development < cold calling, cold email, book-..meeting, call-..business, generat-..lead, found..lead, find-..lead, lead generation
+sales target < against a target, above target, beat..target, hit..target, exceed-..target, met..target, over target, of target, of quota, above quota
+closing, closing deal, deal closing < clos-..account, clos-..deal, clos-..sale, won..client, won..account
+negotiation, negotiating, negotiating contract, contract negotiation, negotiation skill < negotiat-..contract, negotiat-..price, negotiat-..supplier, negotiat-..deal, negotiation
+sales forecasting, pipeline management < forecast-..sale, deal note, sales forecast, sales pipeline, keep-..pipeline
+account management, client management, client relationship, managing client, relationship management, client relationship management < manag-..client, manag-..account, look-..after client, account manager, meet-..client
+presentation, presenting, presentation skill, presenting to client, client presentation, public speaking < present-..client, present-..customer, present-..board, present-..team, gave..talk, pitch-..client, presentation
+upselling, cross-selling < upsell-, cross-sell-
+. enterprise sales, saas sales, field sales, inside sales, channel sales, real estate, retail sales, key account
+
+# --- money and accounts
+= month-end closing, month-end close, month end close, monthly close, monthly closing, closing the book, financial close, period-end close
+= accounts receivable, ar
+= accounts payable, ap
+= value added tax, vat
+= bank reconciliation, account reconciliation, reconciliation, reconciling account, balance sheet reconciliation
+month-end closing < clos-..book, clos-..month, month-end, monthly book
+bank reconciliation < reconcil-..account, reconcil-..bank, reconcil-..ledger, reconcil-..statement
+accounts receivable, credit control, debt collection < chas-..invoice, overdue-..invoice, follow-..late payment, collect-..payment, chas-..payment, unpaid-..invoice
+accounts payable, supplier payment < process-..invoice, pay-..supplier, supplier invoice, vendor invoice, paid..supplier
+tax return, tax preparation, tax filing, tax compliance, taxation, vat return, sales tax < prepar-..tax, fil-..tax, prepar-..vat, fil-..vat, vat return, prepar-..gst
+audit support, supporting audit, external audit, supporting external audit, audit preparation, audit < prepar-..audit, for the auditor, work-..auditor, help-..audit, support-..audit, year-end file, year-end account
+financial reporting, financial statement, management account, management reporting < prepar-..account, financial report, monthly report, profit and loss, balance sheet, prepar-..statement
+budgeting, budget management, budget control < manag-..budget, track-..budget, prepar-..budget, set..budget
+payroll, payroll processing < ran payroll, run..payroll, process-..payroll, process-..salary, pay-..staff
+pivot table, vlookup < pivot table, vlookup, macro
+. cpa, acca, chartered accountant, cima, cfa, aml, kyc, underwriting, loan processing
+
+# --- people and hiring
+= onboarding, employee onboarding, new hire onboarding, new starter onboarding, staff induction, induction
+= human resource information system, hris, hr information system, hrms, hr software, hr system
+talent acquisition, recruiting, recruitment, hiring, full-cycle recruitment, end-to-end recruitment < fill-..role, hir-..people, hir-..staff, hir-..engineer, recruit-..staff, recruiter, linkedin recruiter, screen-..candidate, screen-..application, screen-..cv, screen-..resume
+interviewing, interviewing candidate, conducting interview, candidate interview < hold-..interview, held..interview, interview-..candidate, interview-..applicant, first interview, conduct-..interview
+candidate screening, screening candidate, cv screening, resume screening < screen-..application, screen-..candidate, screen-..cv, screen-..resume
+onboarding < welcom-..starter, welcome guide, new starter, onboard-..employee, onboard-..staff, induct-..staff
+human resource information system < bamboohr, workday, darwinbox, keka, zoho people, greythr, sap successfactors, personio, hibob, adp
+employee record, personnel record, hr administration, staff record < staff record, employee file, hr assistant, maintain-..record, staff file
+mentoring, coaching, staff training, training staff, training new staff, mentoring junior staff, training and mentoring, training, staff development, coaching staff < train-..staff, train-..new, trained..people, train-..colleague, train-..nurse, train-..employee, mentor-..junior, mentor-..student, mentor-..staff, mentor-..team, coach-..team, taught..colleague, train-..team
+team leadership, leading a team, team management, people management, supervising staff, supervising a team, staff supervision, supervision, managing a team, leadership, supervisory experience, staff management, line management < lead-..team, led..team, manag-..team, lead-..shift, led..shift, supervis-..staff, supervis-..team, supervis-..people, manag-..staff, manag-..people, lead-..people, led..people, team leader, shift leader, team lead, ran..team
+rota planning, staff scheduling, scheduling, shift planning < plan-..rota, plan-..shift, wrote..rota, schedul-..staff, staff rota
+~ bamboohr, workday, personio, hibob, adp, zoho people, darwinbox, keka, sap successfactors
+. disciplinary case, grievance, cipd, shrm, hr policy, employee benefit, redundancy
+
+# --- warehouse, transport and trades
+= forklift, forklift operation, forklift licence, forklift license, forklift driving, operating a forklift, forklift operator, forklift certification, forklift certified
+= hgv licence, hgv license, hgv driving licence, hgv, lgv, cdl, commercial driving licence, commercial driver's license
+= health and safety, workplace safety, occupational health and safety, safety procedure, site safety, safety regulation
+= picking and packing, pick and pack, order picking, order fulfilment, order fulfillment, order packing
+picking and packing, warehouse operation, warehousing, warehouse experience < pick-..order, pack-..order, warehouse operative, warehouse worker, warehouse team leader, order picking
+shipping and receiving, goods in, goods out, dispatch, shipping, receiving, loading and unloading < load-..lorry, load-..truck, unload-..truck, unload-..lorry, load-..van, delivery note, dispatch, pack-..shipment, receiv-..good
+forklift < by forklift, drov-..forklift, driv-..forklift
+health and safety < osha, nebosh, iosh, risk assessment, safety check, safety training
+process improvement, improving process, operational improvement, efficiency improvement, operational efficiency, improving performance, continuous improvement < rais-..from..to, improv-..from..to, cut..from..to, reduc-..from..to, kaizen, six sigma
+warehouse management system, wms, rf scanner, barcode scanner < sap ewm, manhattan wms, rf scanner, oracle wms
+logistics, supply chain < dispatch, plan-..route, plan-..delivery, shipment
+delivery driving, driving < deliver-..parcel, deliver-..van, delivery driver
+working with manufacturing team, manufacturing collaboration, working with machine shop, working closely with manufacturing team, working with production, design for manufacturing, design for manufacture, dfm < work-..machine shop, work-..factory, work-..production team, work-..shop floor, work-..machinist, work-..manufactur-
+. plumbing, carpentry, bricklaying, painting and decorating, scaffolding, electrician, gas safe, hvac repair, cleaning, security guard, sia licence, first aid
+
+# --- office and everyday work
+diary management, calendar management, scheduling appointment, scheduling meeting, appointment scheduling, appointment setting < book-..hearing, book-..meeting, book-..appointment, schedul-..meeting, schedul-..appointment, manag-..calendar, manag-..diary, arrang-..meeting
+office administration, administrative support, administration, clerical work, admin support, office management < office administrator, office manager, receptionist, administrative assistant, fil-..document, filed..contract, order-..supply, answer-..phone, secretary
+phone handling, telephone manner, handling call, phone support, answering phone, call handling, telephone skill < answer-..phone, answer-..call, call centre, call center, tak-..call
+complaint handling, complaint resolution, handling complaint, resolving complaint, resolving customer complaint, conflict resolution, customer complaint < complaint handling, resolv-..complaint, handl-..complaint, deal-..complaint, answer-..complaint
+help desk software, ticketing system, helpdesk, ticketing tool, support software, helpdesk software, help desk tool < zendesk, freshdesk, intercom, servicenow, jira service management, zoho desk, help scout
+customer satisfaction, csat < satisfaction score, customer satisfaction score
+written communication, writing, writing skill, written communication skill, business writing < wrote..article, writ-..article, wrote..guide, writ-..guide, wrote..report, writ-..report, wrote..newsletter, writ-..newsletter, wrote..post, writ-..post, copywriting, technical writing, blog writing
+microsoft office, ms office, office software, office suite, microsoft office suite < microsoft excel, microsoft powerpoint
+bilingual, multilingual, language skill < english + hindi, english + spanish, english + french, english + german, english + arabic, english + mandarin, english + portuguese, english + tamil, english + marathi, english + urdu, english + bengali
+financial service, banking industry, banking experience < bank customer, work- at..bank, work- for..bank
+~ zendesk, freshdesk, intercom, help scout, zoho desk, servicenow
+~ opentable, resy
+. english, hindi, spanish, french, german, arabic, mandarin, portuguese, tamil, marathi, urdu, bengali, telugu, kannada, italian, dutch, russian, japanese, korean, polish, turkish, vietnamese, sign language
+. churn analysis, renewal, customer success, fundraising, volunteering, event planning, travel booking, minute taking
+
+# --- design and engineering, in other words
+= adobe creative suite, adobe creative cloud, creative suite, adobe cc, adobe suite
+= geometric dimensioning and tolerancing, gd&t
+= 3d cad modelling, 3d cad modeling, 3d modelling, 3d modeling, cad modelling
+adobe creative suite, graphic design software < adobe photoshop + adobe illustrator, adobe illustrator + adobe indesign, adobe photoshop + adobe indesign
+graphic design, visual design < graphic designer, adobe illustrator, adobe indesign, logo design, flyer, packaging design, brochure
+print production, print design, prepress, print-ready artwork < print file, print-ready, prepar-..print, laid..flyer, adobe indesign
+packaging design < design-..packaging, packaging for
+social media content, social media design, content for social media, creating social media content < ran instagram, instagram page, instagram and facebook page, social media post, mak-..social media, instagram post, design-..social media
+3d cad modelling < solidworks, catia, creo, fusion 360, inventor, siemens nx, onshape
+responsive design, responsive web design, mobile-first design < css, tailwind css, bootstrap
+web performance, performance optimisation, performance optimization, web performance optimisation, web performance optimization, page speed < page load time, load time, lighthouse score, lazy loading, core web vital
+unit testing, automated testing, test automation < jest, pytest, junit, mocha, vitest, cypress, playwright
+code review < review-..code, code review, reviewed..pull request
+e-commerce, e-commerce experience, ecommerce, online retail, online store < checkout page, shopping cart, online shop, shopify, woocommerce, magento, shop website
+. motion graphics, video editing, after effects, ux research, photography, vue.js
+improving warehouse performance, warehouse performance < on-time dispatch, rais-..dispatch..to, pick-..rate, cut..picking..to, reduc-..picking..to
